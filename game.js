@@ -75,10 +75,11 @@ function initDraft(dir){
  draft={dir,q:same?Math.abs(old.q):limit,bid:same?old.bid:Math.max(0,Math.min(1000,Math.round(p/10)*10-dir*40)),limit};
 }
 function render(reset=true){
+ School.scene("day");
  d=day();m=plan(d,s.orders,myCurve());result=run(d,s.orders,s.backup);
  if(reset)initDraft();
  const mint='var(--teal)',gold='var(--gold)';
- $('banner').innerHTML=`<div class="chapter"><b>${s.l===days.length?'自由模式':'第 0'+(s.l+1)+' 关'}</b>${d.label}</div><h1>${d.name}</h1><div class="goal">${ic('trophy',20,gold)}目标净收益 <b>${n(d.target)}</b> 元</div><div class="pin">${ic('pin',16,mint)}珠江储能站 · 广州</div>`;
+ $('banner').innerHTML=`<div class="chapter"><b>${s.l===days.length?'自由模式':'第 0'+(s.l+1)+' 关'}</b>${s.l===days.length?d.label:s.l<3?"教学篇":"第一章"} · ${data.hard?"挑战模式":"轻松模式"}</div><h1>${d.name}</h1><div class="goal">${ic('trophy',20,gold)}${data.hard?"目标净收益":"加星目标"} <b>${n(d.target)}</b> 元</div><div class="pin">${ic('pin',16,mint)}珠江储能站 · 广州</div>`;
  drawStation(s.l,s.phase,s.progress);
  $('stages').innerHTML=keys.map((x,i)=>(i?`<i class="${s.phase>=i?'ok':''}"></i>`:'')+`<div ${i===s.phase?'aria-current="step"':''} class="${i<s.phase?'done':i===s.phase?'active':''}"><b>${i<s.phase?ic('check',16):'0'+(i+1)}</b>${x}</div>`).join('');
  $('game').innerHTML=(s.phase===3?scoreHeader():'')+`<div class="board"><div class="left">
@@ -88,6 +89,7 @@ function render(reset=true){
  <section class="coach">${traderAvatar()}<div class="words"><b>带教员 · 小满</b><p>${hint()}</p></div>${btn(s.phase===3?'forecastRead':'news',s.phase===3?'预测评价':'本关情报','ghost')}</section></div><section id="ticket" class="panel ticket ${s.phase===0?'plan':'journal'}"></section></div>`;
  if(s.phase===0)ticket();else journal();
  $('bottom').innerHTML=summary();quickIntel();displayExtra();
+ if(!data.hard)DayGuide.render();
  chart();save();
 }
 function hint(){
@@ -250,7 +252,7 @@ function summary(){
    const net=round(done.reduce((a,b)=>a+b.cash,0)-result.fee);
    list=[stat('运行进度',`${s.progress+1} <small>/ 8 段</small>`,'clock'),stat('当前电量',batt(done.at(-1)?.actual||0),'battery'),stat('累计净收益',`<span class="${cls(net)}">${money(net)}</span>`,'cash'),btn(s.progress===7?'finish':'auto',s.progress===7?'查看结算单':autoTimer?'暂停运行':s.progress<0?'开始运行':'继续运行','btn confirm')];
  }else{
-  list=[stat('本局星级',medals(stars()),''),stat('期末电量',batt(result.actual),'battery'),stat('本关最佳',money(data.record[key()]?.best??result.net),'trophy'),`<div class="align">${btn('replay',ic('retry',17)+'重玩本局','btn')}${btn(s.l<days.length-1?'next':'random',s.l<days.length-1?'下一关':'随机新局','btn primary')}</div>`];
+  list=[stat('本局星级',medals(stars()),''),stat('期末电量',batt(result.actual),'battery'),stat('本关最佳',money(data.record[key()]?.best??result.net),'trophy'),`<div class="align">${btn('replay',ic('retry',17)+'重玩本局','btn')}${btn(s.l<8?'next':s.l===8?'toLab':'random',s.l<8?s.l===2?'进入第一章':'下一关':s.l===8?'进入第二章':'随机新局','btn primary')}</div>`];
  }
  return '<div class="bar">'+list.join(sep)+'</div>';
 }
@@ -351,7 +353,7 @@ function finish(){
 }
 function scoreHeader(){
  const passed=result.net>=d.target;
- return `<div class="finish"><div class="align">${ic('trophy',34,passed?'#ffcf61':'#88a4c8')}<div><b>${passed?'目标达成':'本局结算'}</b><div class="small muted">${s.prev!=null?'较上次 '+pm(round(result.net-s.prev))+' 元':passed?'超过目标 '+n(round(result.net-d.target))+' 元':'距目标 '+n(round(d.target-result.net))+' 元'}</div></div></div><div class="align"><span class="muted">净收益</span><span class="big ${cls(result.net)}">${money(result.net)}</span></div><div class="align">${medals(stars())}${btn('quiz',s.answer===null?'答题赢星':'回看考题','btn slim')}</div></div>`;
+ return `<div class="finish"><div class="align">${ic('trophy',34,passed?'#ffcf61':'#88a4c8')}<div><b>${passed?'目标达成':data.hard?'本局结算':'完成值班'}</b><div class="small muted">${s.prev!=null?'较上次 '+pm(round(result.net-s.prev))+' 元':passed?'超过目标 '+n(round(result.net-d.target))+' 元':'距目标 '+n(round(d.target-result.net))+' 元'}</div></div></div><div class="align"><span class="muted">净收益</span><span class="big ${cls(result.net)}">${money(result.net)}</span></div><div class="align">${medals(stars())}${btn('quiz',s.answer===null?'答题赢星':'回看考题','btn slim')}</div></div>`;
 }
 function reviewText(){
  const fail=result.rows.find(r=>r.q&&!r.pass);
@@ -373,14 +375,14 @@ function replay(){
  <div class="actions">${btn('again','全新计划','btn')}${btn('keep','沿用上次计划','btn primary')}</div>`);
 }
 function selectLevel(i){
- if((m.count||s.phase||s.forecast)&&s.phase<3){
-  pause();modal('开始新一局',`<p>当前交易日尚未结算，开启新局会清除这一天的进度。已完成关卡的成绩保留。</p><div class="actions">${btn('close','返回本局','btn')}${btn('newgame','开始新局','btn primary',`data-id="${i}"`)}</div>`);if(s.phase===2)render();
+ if(data.dayStarted&&(s.orders.some(Boolean)||s.phase||s.forecast)&&s.phase<3){
+  pause();modal('开始新一局',`<p>当前交易日尚未结算，开启新局会清除这一天的进度。已完成关卡的成绩保留。</p><div class="actions">${btn('close','返回本局','btn')}${btn('newgame','开始新局','btn primary',`data-id="${i}"`)}</div>`);if(s.phase===2&&data.scene==='day')render();
  }else restart(i);
 }
 function manual(page='play'){
- const intro=`<div class="between"><strong>学习三项电费</strong>${btn('sampleCase','晚峰试算','btn slim primary')}</div><h3>你的岗位</h3><p>你负责珠江储能站的现货申报。站内初始可用电量为零，先买入充电，再把储存的电量卖到更晚的时段，争取完成关卡收益目标。</p>
+ const intro=`<div class="between"><strong>学习三项电费</strong>${btn('sampleCase','晚峰试算','btn slim primary')}</div><h3>游玩路线</h3><p>第 1～9 关和自由值班练习完整的交易日。第 10～16 关只看一个时段，专门研究电价怎样产生。点击顶部「章节地图」可随时选择难度。两种难度均可自由选关。</p><h3>前九关的岗位</h3><p>你负责珠江储能站的现货申报。站内初始可用电量为零，先买入充电，再把储存的电量卖到更晚的时段，争取完成关卡收益目标。</p>
  <h3>怎样完成第一局</h3><p>① 点选 12 时，选择充电买入 30 兆瓦时，保留默认买价，点击「加入计划」。</p><p>② 点选 18 时，选择放电卖出。充电有 10% 损耗，最多卖出 27 兆瓦时。提交前可点相应时段更新或撤销。</p><p>③ 提交日前申报，核对出清结果，进入运行日。系统按模拟调度指令执行。日终查看结算单，回答值班考题。选择关卡后可直接进入任意情景，第四关开始启用西电东送实验。</p>
- <h3>预测员与交易员</h3><p>顶部「填写预测」让你逐段判断本站日前价格，未调整的时段沿用系统预测。填写预测不会替你申报。限价决定能否接受市场价格。日终「预测评价」分开报告预测误差、自动排程对照和实际盈亏。点击「本关情报」随时查看天气和已公布的站内限制。</p><h3>如何计分</h3><p>净收益大于零、达到关卡目标、答对本局考题各得一颗星。关卡可以自由选择，支持同一行情重玩。进度保存在当前浏览器中。</p>`;
+ <h3>预测员与交易员</h3><p>顶部「填写预测」让你逐段判断本站日前价格，未调整的时段沿用系统预测。填写预测不会替你申报。限价决定能否接受市场价格。日终「预测评价」分开报告预测误差、自动排程对照和实际盈亏。点击「本关情报」随时查看天气和已公布的站内限制。</p><h3>第二章怎么玩？</h3><p>轻松模式先猜谁定价，揭晓后动手试一次。猜错也能继续。最后一关可以加入报价。挑战模式从第 10 关起就能自己报量报价，提交后公布实际供需。开局已备好 27 兆瓦时，仅比较这 3 小时内的售电收入与磨损。</p><h3>交易日如何计分？</h3><p>净收益大于零、达到关卡目标、答对本局考题各得一颗星。关卡可以自由选择，支持同一行情重玩。进度保存在当前浏览器中。</p>`;
  const price=`<h3>电价是怎么来的？</h3><p>先用用电负荷减去风电、光伏出力，得到本局的净负荷。其他供电条件相同时，净负荷增加，可能需要调用报价更高的机组。</p>
  <h3>试试边际出清</h3><p>假设没有输电约束和网损，三组机组按报价从低到高供应。拖动滑块，观察满足最后 1 兆瓦需求的机组。</p>
  <div class="box"><div class="between">用电需求 <strong id="demand"></strong></div><input type="range" id="merit" class="range" aria-label="用电需求" min="5" max="100" step="5" value="65" style="--accent:var(--teal);--pct:63%"><div id="meritText"></div></div>
@@ -391,10 +393,10 @@ function manual(page='play'){
  <div class="box">中长期电费 ＝ 合约量 × 合约价<br>日前偏差电费 ＝（日前中标量 − 合约量）× 日前出清价<br>实时偏差电费 ＝（实际量 − 日前中标量）× 实时价<br>净收益 ＝ 中长期电费 ＋ 日前偏差电费 ＋ 实时偏差电费 − 放电磨损 − 备用费用</div>
  <h3>为什么少发电还要扣钱？</h3><p>假设日前中标放电 10 兆瓦时，日前价 400 元，计入 4,000 元。若实际只放出 8 兆瓦时，实时价 600 元，则偏差电费为 −1,200 元。两项合计 2,800 元，扣除 160 元磨损后剩余 2,640 元。</p><p>买电量记负，卖电量记正。实际执行量与日前中标量一致时，实时偏差电费为零，日前偏差仍取决于合约量。期末库存单列，本局只计算当日现金收支和设定成本。</p>`;
  const sources=`<h3>教学模型的范围</h3><p>本游戏借鉴广东独立储能参与现货交易的流程。场站、天气、负荷、电价及费用均为虚构数据。仅供学习，不连接真实市场。</p>
- <p>一天压缩为 8 个三小时时段，每段允许一个方向、一笔限价申报，报价范围为 0～1,000 元/兆瓦时。系统按预设节点价格、报价条件与电量约束顺序判断成交，储能站不影响价格。前三关电价由关卡设定。第四关起，两地边际报价和西电东送通道共同决定本站电价。使用无网损、单向输电的两节点模型。</p>
+ <h3>第 1～9 关及自由值班</h3><p>一天压缩为 8 个三小时时段，每段允许一个方向、一笔限价申报，报价范围为 0～1,000 元/兆瓦时。系统按预设节点价格、报价条件与电量约束顺序判断成交，储能站不影响价格。前三关电价由关卡设定。第四关起，两地边际报价和西电东送通道共同决定本站电价。使用无网损、单向输电的两节点模型。</p>
  <p>真实市场可涉及分段报价、96 点计划、网络安全约束和跨时段优化。游戏略去这些计算及整点荷电约束。实时执行由模拟调度与设备事件决定，备用冷却是练习风险决策的虚构选项。</p>
- <p>第六关起和随机局带有中长期合约。假设合约结算参考点价格等于本站日前节点价，因此合约阻塞电费为零。统一用有符号电量展示充放电，省略辅助服务、分摊返还、考核和税费。日终成绩仅表示本局模拟净收益。</p>
- <h3>规则参考</h3><p><a href="https://drc.gd.gov.cn/attachment/0/517/517468/4148213.pdf#page=3" target="_blank" rel="noopener noreferrer">广东省新型储能参与电力市场交易实施方案</a>，第 3～4 页。</p>
+ <p>第 6～9 关和随机局带有中长期合约。假设合约结算参考点价格等于本站日前节点价，因此合约阻塞电费为零。统一用有符号电量展示充放电，省略辅助服务、分摊返还、考核和税费。日终成绩仅表示本局模拟净收益。</p>
+ <h3>第二章 · 单节点练习</h3><p>使用缩小的虚构市场。各电源按报价从低到高供电，最后中标的一档报价为本段统一电价。同一档按申报功率比例分配。刚好用尽一档时，按该档报价计价。西部来电视为受通道上限约束的一档供电。第 14 关只考虑上一时段出力对本次增发的限制。练习不计算实时偏差、合约和期初电量成本。</p><h3>规则参考</h3><p><a href="https://drc.gd.gov.cn/attachment/0/517/517468/4148213.pdf#page=3" target="_blank" rel="noopener noreferrer">广东省新型储能参与电力市场交易实施方案</a>，第 3～4 页。</p>
  <p><a href="https://nfj.nea.gov.cn/xwzx/jgdt/202401/t20240131_235360.html" target="_blank" rel="noopener noreferrer">国家能源局南方监管局关于新型储能报量报价的介绍</a>。</p>
  <p><a href="https://nxepta.com/attached/file/20260205/20260205011306600.pdf#page=28" target="_blank" rel="noopener noreferrer">广东电力现货市场结算实施细则（2026 年修订）</a>，第 7.3 节，转载文本。</p>
  <p><a href="https://www.nea.gov.cn/20260109/b7b32f9ae65f417886574d3a3ccd5c1c/c.html" target="_blank" rel="noopener noreferrer">国家能源局 · 南方电网西电东送</a>，背景资料。游戏参数仅用于教学。</p>`;
@@ -420,7 +422,7 @@ document.addEventListener('input',e=>{
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-do]');if(!b||b.disabled)return;
  const action=b.dataset.do,id=Number(b.dataset.id),delta=action==='less'?-1:1;
- if(extraStep(action,b,id))return;
+ if(School.action(action,b,id)||DayGuide.action(action,b,id)||extraStep(action,b,id))return;
  switch(action){
   case 'audio':data.sound=!data.sound;save();audioIcon();sound();toast(data.sound?'音效已开启':'音效已关闭');break;
 
@@ -465,5 +467,5 @@ document.addEventListener('click',e=>{
 });
 $('popup').addEventListener('click',e=>{if(e.target===$('popup')){let a=$('popup').getBoundingClientRect();if(e.clientX<a.left||e.clientX>a.right||e.clientY<a.top||e.clientY>a.bottom)closeBox()}});
 let resizeId;
-window.addEventListener('resize',()=>{clearTimeout(resizeId);resizeId=setTimeout(()=>{chart();drawStation(s.l,s.phase,s.progress)},75)});
-render();
+window.addEventListener('resize',()=>{clearTimeout(resizeId);resizeId=setTimeout(()=>School.resize(),75)});
+School.init();

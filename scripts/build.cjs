@@ -10,7 +10,7 @@ const scripts = [];
 
 // 保留入口文件的脚本顺序。内嵌脚本没有 defer 延迟执行语义，放到页面末尾再运行。
 const html = read('index.html')
-  .replace(/<link rel="stylesheet" href="([\w.-]+\.css)">/, (_, name) => {
+  .replace(/<link rel="stylesheet" href="([\w.-]+\.css)">/g, (_, name) => {
     return '<style>\n' + read(name) + '\n</style>';
   })
   .replace(/<script defer src="([\w.-]+\.js)"><\/script>\s*/g, (_, name) => {

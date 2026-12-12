@@ -1,0 +1,28 @@
+/* 轻松模式保持原交易台的色彩与按钮，仅将数值编辑和完整公式按需展开。 */
+body.easyDay #ticket.plan{display:flex;flex-direction:column;align-items:stretch;gap:13px}
+body.easyDay .dg-preview{display:grid;gap:5px}
+body.easyDay .dg-preview .row{min-height:31px;flex-wrap:wrap;gap:4px 9px}
+body.easyDay .dg-preview .row b{font-size:16px}
+body.easyDay .dg-preview .note{margin-top:1px}
+body.easyDay .dg-preview .help{vertical-align:middle;width:20px;height:20px}
+body.easyDay .dg-manual{margin:0;background:#0e1b2e;padding:9px 12px}
+body.easyDay .dg-manual .field+.field{margin-top:16px}
+body.easyDay .dg-manual summary,body.easyDay .dg-math summary{color:#b6d8ff;font-size:14px;line-height:1.6}
+body.easyDay .dg-manual summary:focus-visible,body.easyDay .dg-math summary:focus-visible{outline:2px solid var(--blue);outline-offset:4px}
+body.easyDay .dg-time{display:inline-flex;color:var(--teal);font-family:var(--mono);font-weight:700;vertical-align:baseline;text-decoration:underline;text-underline-offset:4px}
+body.easyDay .dg-time:hover{color:#b2ffe9}
+body.easyDay .dg-math{padding:0;background:transparent}
+body.easyDay .dg-math>summary{padding:8px 0}
+body.easyDay .dg-math>.statement{margin-top:0}
+@media(max-width:900px){
+  body.easyDay #ticket.plan{display:grid;align-items:center;grid-template-columns:1fr 1fr;column-gap:22px}
+  body.easyDay .dg-manual{grid-column:2;grid-row:2}
+  body.easyDay .dg-preview{grid-column:1;grid-row:2 / span 2}
+  body.easyDay #ticket.plan:has(.dg-manual[open]) .dg-manual{grid-column:1 / -1;grid-row:auto}
+}
+@media(max-width:680px){
+  body.easyDay #ticket.plan{display:flex;align-items:stretch;gap:11px}
+  body.easyDay .dg-preview{gap:2px}
+  body.easyDay .dg-manual{padding:11px 12px}
+  body.easyDay .dg-math>summary{font-size:13px}
+}

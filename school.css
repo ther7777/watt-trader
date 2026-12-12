@@ -1,0 +1,141 @@
+/* 章节地图与单时段出清练习 */
+[hidden],.homeScene #intel,.homeScene #stages{display:none!important}
+body{font-family:"Microsoft YaHei UI","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif}
+#mapHome{color:var(--teal)}
+.lobby{display:grid;gap:20px;padding:25px 0 3px}
+.routeSelect,.difficulty,.courseActs,.labTools,.resumeList,.sourceName,.need,.routeDots,.walk,.marketResult{display:flex;align-items:center}
+.routeSelect,.labTools,.courseActs,.marketResult{justify-content:space-between;gap:12px}
+.routeSelect h2{font-size:22px}.routeSelect p{margin-top:5px}
+.difficulty{background:#060f1d;border:1px solid var(--edge);padding:4px;gap:4px;border-radius:9px}
+.difficulty button{padding:9px 18px;font-size:15px;color:#9eafc9;font-weight:700;white-space:nowrap;border-radius:6px}
+.difficulty button[aria-pressed=true]{color:var(--teal);background:#1a3944;box-shadow:inset 0 0 0 1px #34636b}
+.difficulty button:last-child[aria-pressed=true]{background:#433422;color:var(--gold);box-shadow:inset 0 0 0 1px #826030}
+.chapters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--gap)}
+.course{padding:0;overflow:hidden;display:flex;flex-direction:column;transition:border-color .16s}
+.course:hover,.course:focus-within{border-color:var(--tone)}
+.cover{position:relative;display:block;isolation:isolate;width:100%;overflow:hidden;background:#1a324b}
+.cover:focus-visible{outline-offset:-4px}
+.cover canvas{width:100%;display:block;image-rendering:pixelated;aspect-ratio:204/60}
+.cover span{position:absolute;left:15px;top:14px;font-size:14px;letter-spacing:.1em;font-weight:800;color:var(--tone);padding:4px 11px;background:#071323e8;clip-path:polygon(4px 0,100% 0,100% calc(100% - 4px),calc(100% - 4px) 100%,0 100%,0 4px)}
+.courseInner{padding:17px 20px 20px;display:flex;flex-direction:column;flex:1;gap:11px}
+.courseInner h2{font-size:22px}.courseInner p{font-size:15px;line-height:1.65;color:#b7c7dc;flex:1}
+.routeDots{gap:4px;margin:3px 0 7px}.routeDots i{height:5px;border-radius:1px;background:#2b3d56;flex:1}
+.routeDots i.known{background:var(--tone)}
+.courseActs .btn{flex:1;gap:14px}.courseActs .btn:not(.primary){color:var(--tone)}
+.pickChapter{font-weight:600;padding:8px 5px;color:#b9cae1;font-size:15px;min-height:40px}
+.resumeList{flex-wrap:wrap;gap:12px}
+.routeTabs{width:100%;margin-bottom:12px}.routeTabs button{flex:1;min-height:38px}
+.labScene .vista{height:clamp(135px,12vw,180px)}
+.labBoard{grid-template-columns:minmax(0,1.8fr) minmax(328px,1fr)}
+.labBoard .left{min-width:0}
+#auctionPlot{flex:1;display:flex;flex-direction:column;gap:6px}
+.need{color:#bed0e6;font-size:15px;gap:7px}.need b{color:var(--teal);font:bold 22px var(--mono)}
+.orderHint,.experimentNote,.subline{color:#b0c2db;font-size:14px;line-height:1.65}
+.orderHint{margin-bottom:7px}
+.sourceLine{display:grid;grid-template-columns:minmax(136px,1.1fr) 52px 2.2fr 125px;align-items:center;gap:16px;min-height:47px;padding:8px 11px;border-radius:5px;background:#0e1a2d}
+.sourceLine.labels{background:none;color:var(--muted);font-size:13px;min-height:23px;padding-block:2px}
+.sourceLine>:last-child,.sourceLine>:nth-child(2){text-align:right}
+.sourceLine.setsPrice{background:linear-gradient(90deg,#453924,#2c2b2a);box-shadow:inset 3px 0 var(--gold)}
+.sourceName{gap:8px;font-size:15px;white-space:nowrap}
+.setsPrice .sourceName b,.setsPrice .awarded{color:var(--gold)}
+.sourceName em{font-style:normal;color:#ffe598;border:1px solid #806936;background:#4d3c22;font-size:12px;line-height:1.4;padding:1px 5px;border-radius:4px}
+.ownBid:not(.setsPrice){background:#13343c;box-shadow:inset 3px 0 var(--teal)}
+.ownBid:not(.setsPrice) .sourceName em{border-color:#367b73;background:#164945;color:var(--teal)}
+.sourceBid,.awarded{font-size:16px;font-weight:700}
+.awarded .muted{font-weight:400}
+.meter{height:15px;background:#0a1525;overflow:hidden;border-radius:3px}
+.meter>div{height:100%;background:repeating-linear-gradient(-55deg,#ffffff08 0 3px,transparent 3px 6px),color-mix(in srgb,var(--source) 26%,#0c1626);border-radius:3px}
+.meter i{display:block;height:100%;background:var(--source);border-radius:2px;transform-origin:left;animation:growing .32s ease-out}
+@keyframes growing{from{transform:scaleX(.05)}to{transform:scaleX(1)}}
+.unseen,.marketResult{margin-top:10px;padding:13px 16px;border-radius:8px;background:#142d40;color:#cae7fd}
+.unseen{display:flex;gap:9px;align-items:center;font-size:14px}.unseen svg{color:var(--teal)}
+.marketResult{align-items:start;background:#182e41;justify-content:space-around}
+.marketResult>div{display:grid;gap:5px}
+.marketResult small{color:#b1c5dd;font-size:14px;font-weight:400}
+.marketResult strong{font-size:20px;line-height:1.4}
+.marketResult>div:first-child strong{color:var(--teal)}
+.labTools{margin-top:4px;gap:7px}.labTools .ghost{display:inline-flex;align-items:center;gap:4px;min-height:34px;color:var(--teal)}
+.choiceDesk{display:flex;flex-direction:column;gap:14px}
+.choiceDesk .answers{display:grid;gap:10px}
+.choiceDesk .option{min-height:48px;gap:11px}
+.choiceDesk .option span{margin-left:auto;color:#bed0e8;font-size:14px}
+.choiceDesk .option[aria-pressed=true],.threeWays .btn[aria-pressed=true]{background:#193e43;color:var(--teal);border-color:#44b59d}
+.choiceDesk .verdict{font-weight:700;font-size:17px;padding-bottom:13px;border-bottom:1px solid var(--edge)}
+.threeWays{display:flex;gap:9px}
+.threeWays .btn{flex:1;min-height:44px;padding:8px}
+.bill{border-radius:7px;background:#0c192a;padding:12px 14px}
+.bidKnob .between{font-size:15px}
+.bidKnob b{color:var(--teal);font-size:18px;font-family:var(--mono)}
+.fineTune{display:flex;align-items:center;gap:12px;margin-top:6px}
+.fineTune button{flex:0 0 34px;height:34px;border-radius:6px;background:#1c314a;border:1px solid #354b67;font:700 17px var(--mono)}
+.fineTune button:hover{color:var(--teal);border-color:var(--teal)}
+.bidKnob .range{margin:0;min-width:0}
+.guessSelect{font-size:15px}
+.guessSelect select{background:#0c192a;color:var(--ink);border:1px solid #3b5273;padding:8px 10px;border-radius:6px;font:inherit;min-width:115px}
+.labBar .small{margin-top:6px}.labBar>.align{gap:12px}
+.labHistory{margin-top:18px}.labHistory .note{margin:12px 0}.labHistory .twrap{margin-bottom:0}
+.walk{gap:13px;align-items:flex-start;margin:16px 0}
+.walk>span{display:grid;place-items:center;min-width:28px;height:28px;border-radius:6px;background:#1a3c47;color:var(--teal);font:bold 16px var(--mono)}
+.walk p{font-size:15px}
+@media (prefers-reduced-motion:reduce){.meter i{animation:none}}
+@media(min-width:1001px) and (max-height:850px){
+ .lobby{gap:16px;padding-top:18px}.courseInner{padding:14px 16px 18px;gap:7px}
+ .labScene .vista{height:130px}.labScene .banner h1{font-size:32px}
+ .labScene .sourceLine:not(.labels){min-height:40px;padding-block:6px}.choiceDesk{gap:11px}
+}
+@media(max-width:1100px){
+ .courseInner{padding:14px;gap:9px}.sourceLine{gap:10px;grid-template-columns:134px 43px 1fr 119px}
+ .sourceName{gap:6px}.labBar .btn.primary{min-width:128px}
+}
+@media(max-width:900px){
+ .labBoard{grid-template-columns:minmax(0,1fr)}.labBar{flex-wrap:wrap}
+ .labBoard .left{display:contents}.labBoard .coach{order:2}
+ .labBoard .choiceDesk{order:3}.labBar{justify-content:space-between}
+ .chapters{gap:12px}.courseInner h2{font-size:19px}.courseInner p{font-size:14px}
+ .courseActs .btn{padding:9px 6px;font-size:14px;gap:4px}.courseActs{gap:6px}
+ .courseInner .between{gap:4px}.courseInner .small{font-size:12px}
+ .cover span{left:8px;top:8px;padding:3px 8px;font-size:12px}
+ .choiceDesk .answers{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+ .choiceDesk .option{gap:6px;padding:10px}.labScene .panel{padding:14px}
+ .labScene .labBar{display:flex}.labBar>.align{flex:1;justify-content:flex-end}
+}
+@media(max-width:730px){
+ .chapters{grid-template-columns:1fr}.lobby{gap:14px;padding-top:16px}
+ .course{display:grid;grid-template-columns:29% 1fr}
+ .cover{height:100%}.cover canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+ .courseInner{gap:6px;padding:12px 14px}.courseInner p{line-height:1.45}
+ .routeDots{margin:1px 0 4px}.routeDots i{height:3px}
+ .courseActs .btn{min-height:36px;padding:6px}
+ .routeSelect{align-items:stretch;flex-direction:column;gap:9px}.routeSelect h2{font-size:19px}
+ .difficulty button{flex:1;padding:7px}.lobby .coach{flex-wrap:wrap}
+ .lobby .coach .words{flex-basis:65%}.lobby .coach .btn{width:100%}
+ .sourceLine{grid-template-columns:124px 45px 1fr 116px;gap:8px;padding-inline:6px}
+ .labBar>.align{flex:1 0 100%}.labBar .btn{flex:1}.labBar>.align .btn.primary{min-width:0}
+ .marketResult{padding:10px}.marketResult strong{font-size:17px}
+}
+@media(max-width:600px){
+ .labScene .vista{height:116px}.labScene .banner{gap:5px}
+ .sourceLine{grid-template-columns:minmax(102px,1fr) 44px minmax(110px,1fr);row-gap:6px;min-height:40px;padding:7px 9px}
+ .sourceLine .meter{grid-row:2;grid-column:1/-1;height:7px}
+ .labels span:nth-child(3){display:none}
+ .sourceName{font-size:14px;gap:5px}.sourceName svg{width:16px;height:18px}.sourceName em{font-size:11px;padding:1px 3px}
+ .awarded,.sourceBid{font-size:14px}.sourceLine.labels{font-size:12px}
+ .need{font-size:13px;gap:4px}.need b{font-size:17px}
+ .labScene .board{gap:10px}.labScene .coach{min-height:0;padding:10px}
+ .labScene .coach p,.orderHint{font-size:13px}.labScene .coach>svg{width:40px;height:40px}
+ .labScene .choiceDesk{gap:10px}.labScene .answers{grid-template-columns:1fr}
+ .marketResult{gap:8px;flex-wrap:wrap;justify-content:space-between}
+ .marketResult small{font-size:12px}.marketResult strong{font-size:16px}
+ .marketResult strong small{display:block}
+ .labScene #auctionPlot{gap:5px}.labBar>.align{width:100%}
+ #mapHome span{display:inline;font-size:13px}#mapHome{gap:4px}
+ .brand span{display:none}
+ .routeSelect p{font-size:13px}.labHistory .panelhead{flex-wrap:wrap}
+}
+@media(max-width:380px){
+ .sourceLine{grid-template-columns:1fr 32px 106px;gap:5px;padding:5px 4px}
+ .labScene .panel{padding:10px}.labScene .labTools .small{font-size:12px}
+ .course{grid-template-columns:26% 1fr}.courseInner{padding:10px}.courseInner h2{font-size:17px}
+ .courseInner p{font-size:13px}.pickChapter{font-size:14px}.labScene h2{font-size:15px}
+ .labScene .bidKnob label{font-size:13px}
+}

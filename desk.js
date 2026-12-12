@@ -238,13 +238,7 @@ function displayExtra(){
  const report=full?`<section class="panel records" id="reports"><div class="switch reviewTabs">${[['account','日终结算'],['evaluation','预测评价'],...(d.regional?[['region','通道复盘']]:[])].map(([k,t])=>btn('report',t,reportTab===k?'on':'',`data-tab="${k}"`)).join('')}</div>${reportTab==='evaluation'?showForecast():reportTab==='region'&&d.regional?regionReport():ledger()}</section>`:'';
  $('extended').innerHTML=(s.phase>0?mathPanel():'')+(d.regional?gridPanel():'')+report;
 }
-function newMenu(){
- modal('选择关卡',`<div class="note">每关独立计分。盈利、达到目标、答对考题各得一颗星。复玩旧关卡可检验另一种交易计划。</div>
- <div class="levelGrid">${days.concat([randomDay(1)]).map((z,i)=>{
- const a=data.record[i];return btn('choose',`<span class="num">${i===days.length?'∞':String(i+1).padStart(2,'0')}</span><div class="levelCopy"><div class="between"><strong>${z.name}</strong><em>${a?medals(a.stars):i===s.l?'正在值班':z.label}</em></div><span class="small">${z.desc}</span><div class="levelBottom"><b>目标 ${money(z.target)}</b>${a?'<span>最佳 '+money(a.best)+'</span>':z.contract?.some(c=>c?.q)?'<span>含中长期合约</span>':''}</div></div>`,'level '+(i===s.l?'active':''),`data-id="${i}"`)
- }).join('')}</div>
- ${data.recent.length?`<details><summary>最近 ${data.recent.length} 局交易记录</summary>${data.recent.map(a=>row(a.l===days.length?'自由值班':days[a.l].name,`${a.count} 笔　${money(a.net)}　${a.stars} 星`)).join('')}</details>`:''}`,true,'menu');
-}
+function newMenu(){School.menu()}
 function localQuiz(){
  const r=result.rows.find(r=>r.cq&&r.delta)||result.rows.find(r=>r.cq);
  if(d.name==='通道满载'||d.name==='丰水西来'){

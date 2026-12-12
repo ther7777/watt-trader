@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1424">
+<title>逐电 · 储能交易员 2.0</title>
+<meta name="description" content="经营一座虚拟的珠江储能站，研判分时电价、提交报价、查看出清、跟踪实时运行并复盘每一笔收益。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23ffd15b' d='M7 0h7L9 6h5L4 16l2-7H2z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="game.css">
+<script defer src="regimes.js"></script>
+<script defer src="analyst.js"></script>
+<script defer src="market.js"></script>
+<script defer src="sky.js"></script>
+<script defer src="avatar.js"></script>
+<script defer src="desk.js"></script>
+<script defer src="game.js"></script>
+</head>
+<body>
+<header><div class="wrap head">
+ <div class="brand"><svg viewBox="0 0 40 40" width="39" height="39" aria-hidden="true" shape-rendering="crispEdges"><path fill="#f08939" d="M18 4h17v4h-3v4h-4v4h7v5h-4v4h-5v4h-5v4h-4v4h-5V25H5v-6h4v-5h4V9h5z"/><path fill="#ffd356" d="M17 2h18v3h-4v4h-4v4h-3v3h10v3h-4v4h-5v4h-5v4h-4v4h-4v-5h2v-5h2v-4H4v-4h4v-5h4V7h5z"/><path fill="#fff1a0" d="M17 2h18v3H17zM12 7h5v3h-5zM8 12h4v3H8z"/></svg><strong>逐电</strong><span>储能交易员</span></div>
+ <nav aria-label="游戏工具"><button data-do="levels" id="levels"></button><button data-do="manual" id="manual"></button><button data-do="audio" id="audio" aria-label="音效"></button></nav>
+</div></header>
+<main>
+<section class="vista"><canvas id="sky" aria-hidden="true"></canvas><div class="wrap banner" id="banner"></div></section>
+<aside id="intel" aria-label="常驻关卡情报"></aside>
+<div class="wrap play">
+ <div id="stages" aria-label="当日流程"></div>
+ <div id="game"></div>
+ <div id="bottom"></div><div id="extended"></div>
+ <footer><span>逐电 2.0　·　教学模拟　·　虚构行情</span><button data-do="sources">结算假设与规则来源</button></footer>
+</div>
+</main>
+<dialog id="popup" aria-labelledby="dialogtitle"><div id="box"></div></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+</body></html>

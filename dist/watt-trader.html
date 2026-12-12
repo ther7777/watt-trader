@@ -1,0 +1,1893 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1424">
+<title>逐电 · 储能交易员 2.0</title>
+<meta name="description" content="经营一座虚拟的珠江储能站，研判分时电价、提交报价、查看出清、跟踪实时运行并复盘每一笔收益。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23ffd15b' d='M7 0h7L9 6h5L4 16l2-7H2z'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:dark;--base:#0a1220;--panel:#121f32;--edge:#2c405b;--ink:#eff5ff;--muted:#a2b4ce;--teal:#55e5bf;--gold:#ffd064;--red:#ff897f;--blue:#82baff;--pad:22px;--mono:"Cascadia Mono",Consolas,"SFMono-Regular",monospace;--gap:18px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--base);color:var(--ink);font:16px/1.5 "Microsoft YaHei UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+.wrap{width:min(1216px,92%);margin:auto}
+button,input{font:inherit;color:inherit}
+button{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:none;border:0;cursor:pointer;padding:0;transition:color .16s,background .16s,transform .16s,border-color .16s}
+button:hover{color:white}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #8eafff;outline-offset:3px}
+button:active:not(:disabled){transform:translateY(2px)}
+button:disabled{cursor:default;opacity:.47}
+svg{display:block;flex:none}
+a{color:var(--teal);text-underline-offset:4px}
+p,h1,h2,h3,h4{margin:0}
+h2,h3{display:flex;align-items:center;gap:10px;font-size:19px;line-height:1.4;letter-spacing:.025em}
+h3{font-size:17px}
+b,strong{font-weight:700}
+.mono,.big,.price{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+.small,small{font-size:.875rem}
+.meta{font-size:.8125rem;color:var(--muted)}
+.teal,.up{color:var(--teal)}.gold,.sell{color:var(--gold)}.red,.down{color:var(--red)}.blue{color:var(--blue)}
+.align{display:flex;align-items:center;gap:8px}
+.between,.panelhead,.bar,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{background:#0b1423;border-bottom:1px solid #304560}
+.head{display:flex;align-items:center;justify-content:space-between;height:66px}
+.brand{display:flex;align-items:center;gap:7px;white-space:nowrap}
+.brand strong{font-size:26px;font-weight:950;letter-spacing:.07em;font-style:italic;text-shadow:0 2px #40526c}
+.brand span{margin-left:8px;border-left:1px solid #3e5069;padding-left:16px;letter-spacing:.13em;color:#c3cfe1;font-size:15px;font-weight:600}
+nav{display:flex;gap:28px;align-items:center}
+nav button{color:#cdd9ec;font-size:15px;font-weight:600;min-height:40px}
+nav button:hover{color:var(--teal)}
+#audio{width:40px;border-radius:7px;border:1px solid var(--edge);background:#142234}
+.vista{position:relative;isolation:isolate;overflow:hidden;height:clamp(186px,15.5vw,248px);background:#283762;border-bottom:2px solid #354966}
+#sky{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;z-index:-1}
+.banner{height:100%;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;position:relative;gap:11px}
+.chapter{display:flex;align-items:center;gap:12px;color:#fafaff;font-size:14px;letter-spacing:.08em;text-shadow:1px 2px #13213b}
+.chapter b{font-weight:800;background:var(--gold);color:#352616;padding:3px 11px;clip-path:polygon(4px 0,100% 0,100% calc(100% - 4px),calc(100% - 4px) 100%,0 100%,0 4px);text-shadow:none}
+.banner h1{font-size:clamp(34px,3vw,48px);line-height:1.25;letter-spacing:.06em;font-weight:950;text-shadow:0 3px 0 #354269,0 4px 0 #101935,2px 0 0 #101935}
+.goal{font-size:16px;display:flex;gap:9px;align-items:center;color:#fff;text-shadow:0 2px 4px #091324}
+.goal b{color:var(--gold);font: bold 21px var(--mono)}
+.pin{position:absolute;right:0;bottom:16px;padding:6px 12px;display:flex;gap:7px;align-items:center;font-size:13px;background:#091522db;border:1px solid #607694;border-radius:5px;letter-spacing:.06em}
+#stages{display:flex;gap:17px;align-items:center;justify-content:center;height:74px}
+#stages>div{display:flex;align-items:center;gap:9px;color:#899cb9;font-size:15px;white-space:nowrap;font-weight:600}
+#stages b{font:700 14px var(--mono);width:26px;height:26px;display:grid;place-items:center;border-radius:5px;border:1px solid #354967;background:#132237}
+#stages i{height:1px;background:#344762;width:clamp(48px,7vw,115px);position:relative}
+#stages i.ok{background:#349883}
+#stages .active,#stages .done{color:var(--teal)}
+#stages .active b{background:var(--teal);color:#0b302f;border-color:var(--teal);box-shadow:0 0 12px #55e5bf25}
+#stages .done b{color:var(--teal);border-color:#318b7a}
+.board{display:grid;grid-template-columns:minmax(0,1.91fr) minmax(348px,1fr);gap:var(--gap)}
+.left{display:flex;flex-direction:column;gap:14px;min-width:0}
+.panel,.bar,.coach{border:1px solid var(--edge);border-radius:12px;background:var(--panel);box-shadow:0 4px #050c1866,inset 0 1px #ffffff04}
+.panel{padding:var(--pad);min-width:0}
+.chart{padding-bottom:17px;display:flex;flex-direction:column;flex:1;position:relative;min-height:328px}
+.chart .panelhead{min-height:34px;flex-wrap:wrap}
+.switch{border-radius:7px;padding:3px;background:#0a1526;display:flex;align-items:stretch;gap:2px}
+.switch button{font-size:14px;min-height:30px;border-radius:5px;padding:4px 13px;color:var(--muted);white-space:nowrap;font-weight:600}
+.switch button.on{background:#293d59;color:white;box-shadow:0 1px 2px #03091866}
+.switch button:hover{color:white;background:#23344c}
+.legend{display:flex;flex-wrap:wrap;gap:15px;font-size:.813rem;color:#b4c4dc;align-items:center;margin:13px 0 2px;min-height:22px}
+.legend span{display:inline-flex;gap:7px;align-items:center}
+.legend .unit{margin-left:auto;color:var(--muted)}
+.key{height:3px;width:17px;position:relative;display:inline-block;background:currentColor;border-radius:1px}
+.key:before{content:"";width:7px;height:7px;position:absolute;top:-2px;left:5px;background:currentColor;border-radius:50%}
+.key.dash{height:0;border-bottom:2px dashed currentColor}.key.dash:before{display:none}
+.key.barline{height:9px;width:10px}.key.barline:before{display:none}
+.plot{flex:1;min-height:160px;position:relative;margin-top:3px;--label:43px}
+#lines,.hit{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.hit{width:auto;left:var(--label);right:0;display:grid;grid-template-columns:repeat(8,1fr)}
+.hit button{border-radius:5px;display:flex;flex-direction:column;justify-content:flex-end;gap:8px;padding:0 2px 2px;min-width:0;color:var(--muted);font:14px var(--mono);position:relative}
+.hit button:hover{background:#c1eafe0a;color:#fff}
+.hit .chosen{color:var(--teal);font-weight:bold}
+.hit .order{border-radius:5px;height:29px;width:calc(100% - 4px);display:flex;align-items:center;justify-content:center;font-family:"Microsoft YaHei",sans-serif;font-size:14px;background:#192a40;border:1px solid #293c56;color:#a8bcd6;font-weight:500;white-space:nowrap}
+.hit .chosen .order{border-color:#50dfbf;background:#153938;color:var(--teal)}
+.hit .in .order{color:var(--teal);background:#153b3d;border-color:#267567}
+.hit .out .order{color:var(--gold);background:#39352c;border-color:#846838}
+.hit .miss .order{color:#ff9f96;background:#392a39;border-color:#754151}
+.hit .chosen.in .order,.hit .chosen.out .order,.hit .chosen.miss .order{outline:1px solid currentColor;outline-offset:1px}
+.tooltip{position:absolute;z-index:4;pointer-events:none;font-size:14px;line-height:1.75;background:#071220f5;border:1px solid #425979;box-shadow:0 5px 14px #0003;border-radius:7px;padding:10px 13px;top:4px;white-space:nowrap}
+[hidden]{display:none!important}
+.coach{background:#14263b;display:flex;align-items:center;padding:14px 18px;gap:15px;border-color:#304864;min-height:92px}
+.coach>svg{border-radius:7px;width:54px;height:54px;box-shadow:0 2px 0 #08111f}
+.coach .words{flex:1;min-width:0}
+.coach .words b{font-size:14px;color:#91c7ff}
+.coach p{margin-top:3px;line-height:1.55;font-size:15px;color:#deebf9}
+.ghost{color:#b8cae1;font-size:14px;border-bottom:1px dashed #788aa6;white-space:nowrap}
+.ghost:hover{color:var(--teal);border-color:var(--teal)}
+.ticket{display:flex;flex-direction:column;gap:16px}
+.ticket .panelhead{min-height:32px}
+.period{font:700 16px var(--mono);color:#e0ecfb;display:flex;align-items:center;gap:7px}
+.dirs{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.dirs button{border-radius:7px;min-height:43px;background:#192a41;color:#adbfd8;border:1px solid #344761;font-size:16px;font-weight:700}
+.dirs .buy.on,.dirs .buy:hover{color:var(--teal);background:#153a39;border-color:#3bba9d}
+.dirs .sell.on,.dirs .sell:hover{color:var(--gold);background:#3b3428;border-color:#c59a47}
+.dirs button:disabled:hover{background:#192a41;color:#adbfd8;border-color:#344761}
+.field .between{font-size:15px;color:#d4deef;margin-bottom:9px}
+.help{width:16px;height:16px;font:12px var(--mono);border-radius:50%;border:1px solid currentColor;color:#9eb5d3}
+.step{display:flex;border-radius:7px;border:1px solid #334863;background:#0a1627;align-items:center;height:43px}
+.step button{width:46px;color:#c7d9f1;font-size:22px;align-self:stretch;background:#1b2c44;border-radius:6px}
+.step button:hover{background:#2b4261}
+.step input{background:transparent;appearance:textfield;-moz-appearance:textfield;border:0;min-width:0;text-align:center;font:700 21px var(--mono);width:100%;padding:4px 0}
+input::-webkit-inner-spin-button,input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.entry{display:flex;flex:1;align-items:center;min-width:0;justify-content:center}
+.entry small{color:var(--muted);font-size:13px;white-space:nowrap;margin-right:14px}
+.range{display:block;width:100%;appearance:none;background:linear-gradient(to right,var(--accent) 0 var(--pct),#334762 var(--pct) 100%);height:6px;border-radius:3px;margin:17px 0 7px;cursor:pointer}
+.range::-webkit-slider-thumb{appearance:none;height:16px;width:16px;border-radius:4px;background:var(--accent);box-shadow:0 0 0 3px #0d1829}
+.range::-moz-range-thumb{height:16px;width:16px;border:0;background:var(--accent);border-radius:4px}
+.note{font-size:14px;color:#adbed6;line-height:1.5}
+.actions{display:flex;gap:10px;margin-top:auto}
+.btn{border:1px solid #42566e;border-radius:7px;padding:10px 19px;min-height:44px;font-weight:700;color:#deebfb;background:#1e3049;box-shadow:0 3px 0 #091324;white-space:nowrap;line-height:1.25}
+.btn:hover:not(:disabled){background:#304768}
+.btn.primary{background:var(--teal);box-shadow:0 3px #248873;color:#082823;border-color:#77ffdb}
+.btn.primary:hover:not(:disabled){background:#80f6d5;color:#071e21}
+.btn.confirm{background:var(--gold);box-shadow:0 3px #a96b26;color:#30200d;border-color:#ffe295}
+.btn.confirm:hover:not(:disabled){background:#ffdc80;color:#30200d}
+.btn.slim{font-size:14px;min-height:34px;padding:6px 12px}
+.btn.fill,.actions .btn.primary{flex:1}
+.bar{margin-top:var(--gap);padding:18px var(--pad);min-height:91px;background:#15243a}
+.stat{min-width:0;display:flex;flex-direction:column;gap:5px}
+.stat .title{font-size:14px;color:#abbfd9;display:flex;align-items:center;gap:7px}
+.stat .value{font-size:21px;font-family:var(--mono);font-weight:bold;line-height:1.2}
+.stat .value small{font-family:"Microsoft YaHei",sans-serif;font-size:14px;font-weight:400;color:var(--muted)}
+.bar .separator{width:1px;height:41px;background:#32435a}
+.bar .btn.confirm,.bar .btn.primary{min-width:195px;min-height:48px}
+.summarylink{text-align:left;display:flex;align-items:flex-start;gap:5px}
+.summarylink:hover .title{color:var(--teal)}
+.track{width:100px;height:16px;display:grid;grid-template-columns:repeat(10,1fr);gap:2px;padding:2px;border:1px solid #607492;border-radius:3px;position:relative;margin-right:5px}
+.track:after{content:"";width:3px;height:7px;position:absolute;right:-4px;top:4px;border-radius:0 1px 1px 0;background:#607492}
+.track i{background:#304159}
+.track i.lit{background:var(--teal)}
+footer{display:flex;gap:13px;align-items:center;justify-content:center;color:#8296b3;font-size:13px;margin:20px 0}
+footer button{text-decoration:underline;text-underline-offset:4px}
+dialog{padding:0;border-radius:14px;background:#132135;color:var(--ink);border:1px solid #455e7d;width:min(92vw,620px);max-height:89dvh;box-shadow:0 18px 80px #02081290;overscroll-behavior:contain;scrollbar-color:#3f5574 #142339}
+dialog.wide{width:min(94vw,950px)}
+dialog::backdrop{background:#030812be;backdrop-filter:blur(4px)}
+body:has(dialog[open]){overflow:hidden}
+.dhead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:18px 24px;position:sticky;top:0;z-index:6;background:#142338;border-bottom:1px solid var(--edge)}
+.dhead button{font-size:24px;color:#b4c2db;width:34px;height:34px}
+.dbody{padding:22px 24px 24px}
+.dbody h3{color:#d5ebff;margin:18px 0 7px}
+.dbody h3:first-child{margin-top:0}
+.dbody p,.copy{color:#c3d2e7;font-size:16px;line-height:1.75}
+.dbody p+p{margin-top:10px}
+.dbody .actions{margin-top:20px;justify-content:flex-end;flex-wrap:wrap}
+.box{background:#0e1a2b;border-radius:8px;padding:13px 15px;color:#c5d6ef;font-size:15px;line-height:1.65}
+.box+.box,.dbody .box{margin-top:12px}
+.row{font-size:15px;gap:9px;min-height:30px}
+.row>span:first-child{color:#afc0d7}
+.line{border-top:1px solid #30435d;margin-top:6px;padding-top:10px}
+.level{display:flex;gap:14px;justify-content:flex-start;width:100%;padding:15px 16px;border:1px solid #324860;border-radius:9px;background:#192b42;text-align:left}
+.level+.level{margin-top:11px}
+.level.active,.level:hover{border-color:var(--teal);background:#173337}
+.level strong{display:block;font-size:18px}
+.level .num{font:bold 23px var(--mono);color:var(--gold)}
+.level em{margin-left:auto;font-style:normal;font-size:14px;color:var(--gold);white-space:nowrap}
+.level .small{display:block;margin-top:4px;color:#aec0da}
+.flag{border-radius:4px;padding:3px 7px;background:#203d43;color:var(--teal);font-size:14px}
+.notice{padding:13px 15px;border:1px solid #705a3d;background:#372f29;color:#ffdf9f;border-radius:7px;font-size:15px;line-height:1.65;margin:12px 0}
+.twrap{overflow-x:auto;margin:10px 0 14px}
+table{width:100%;font-size:14px;white-space:nowrap;border-collapse:collapse;text-align:right}
+td,th{padding:11px 9px;border-bottom:1px solid #2c4058}
+td:first-child,th:first-child{text-align:left}
+th{font-weight:500;color:#afc1da;background:#0c192b}
+td button{color:var(--teal);text-decoration:underline;text-underline-offset:4px}
+#toast{position:fixed;z-index:12;bottom:6%;left:50%;transform:translate(-50%,8px);padding:10px 19px;font-size:15px;font-weight:500;line-height:1.5;color:#e2fdf6;background:#153934;border:1px solid #45c4a3;border-radius:7px;box-shadow:0 6px 24px #0006;opacity:0;transition:all .2s;pointer-events:none;max-width:90vw;width:max-content}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+.question{display:grid;gap:9px;margin:16px 0}
+.option{border:1px solid #36506e;justify-content:flex-start;background:#192c44;padding:12px 16px;border-radius:7px;font-size:16px;text-align:left}
+.option:hover:not(:disabled){border-color:var(--teal)}
+.option.correct{border-color:var(--teal);color:var(--teal);opacity:1}
+.option.wrong{border-color:var(--red);color:var(--red);opacity:1}
+.journal{display:flex;flex-direction:column;gap:12px}
+.journal .row b{font-family:var(--mono)}
+.journal>.box{font-size:15px}
+.medals{display:flex;gap:7px;color:var(--gold)}
+.big{font-weight:bold;font-size:31px}
+.finish{padding:17px 20px;background:linear-gradient(105deg,#183c42,#192c46);border:1px solid #326060;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;gap:15px;border-radius:11px}
+.finish .between{flex-wrap:wrap}
+.finish .align{gap:16px}
+.records{margin-top:16px}
+.flow{height:7px;background:#304968;border-radius:6px;overflow:hidden}
+.flow i{display:block;background:var(--teal);height:100%;transition:width .3s}
+@media(min-width:1001px) and (max-height:850px){
+:root{--pad:18px;--gap:14px}
+.head{height:56px}.vista{height:clamp(140px,20vh,170px)}.banner{gap:7px}.banner h1{font-size:35px}#stages{height:58px}.ticket{gap:12px}.chart{min-height:296px}.coach{min-height:79px;padding:10px 15px}.legend{margin-top:8px}.bar{min-height:80px;padding-top:13px;padding-bottom:13px}.step{height:40px}.dirs button{min-height:40px}.range{margin-top:13px}.field .between{margin-bottom:6px}.left{gap:12px}
+}
+@media(min-width:1500px) and (min-height:950px){.wrap{width:min(1344px,90%)}.chart{min-height:366px}.ticket{gap:19px}.coach{min-height:100px}.bar{min-height:100px}}
+@media(max-width:1100px){
+:root{--pad:16px;--gap:13px}.wrap{width:94%}.track{width:75px}.bar .btn.confirm,.bar .btn.primary{min-width:155px}.hit button,.hit .order{font-size:13px}.coach{padding:12px;gap:12px}.ticket{gap:14px}
+}
+@media(max-width:900px){
+.board{grid-template-columns:1fr}.ticket.plan{display:grid;grid-template-columns:1fr 1fr;align-items:center;column-gap:24px}.ticket.plan .actions{margin-top:0}.chart{min-height:325px}.bar{flex-wrap:wrap}.track,.separator{display:none}.head{height:58px}.vista{height:170px}#stages{gap:10px;height:63px}#stages i{width:5vw}.banner h1{font-size:35px}.banner{gap:8px}
+}
+@media(max-width:680px){
+:root{--pad:14px;--gap:12px}
+.head{height:55px}.brand strong{font-size:21px}.brand svg{width:30px;height:32px}.brand{gap:4px}.brand span{font-size:13px;letter-spacing:.02em;padding-left:9px;margin-left:5px}.wrap{width:94%}nav{gap:12px}nav button{font-size:14px;min-height:36px;min-width:28px}nav button span{display:none}#audio{border:none;background:transparent;width:30px}.vista{height:148px}.pin{display:none}.banner h1{font-size:30px}.chapter{font-size:13px;gap:8px}.chapter b{padding:2px 7px}.goal{font-size:14px;gap:6px}.goal b{font-size:17px}
+#stages{height:53px;gap:5px;justify-content:space-between}#stages>div{font-size:13px;gap:4px}#stages b{width:19px;height:20px;font-size:12px}#stages i{flex:1;min-width:3px}
+.panel,.bar,.coach{border-radius:9px}h2{font-size:17px;gap:6px}.panelhead{gap:7px}.chart{min-height:279px;padding:12px 10px}.chart .panelhead{padding-inline:2px}.chart .legend{font-size:12px;gap:10px;margin-top:6px}.legend .key{width:13px}.legend .key:before{left:3px}.plot{--label:27px;min-height:184px}.hit button{padding:0;gap:7px;font-size:12px}.hit .order{width:calc(100% - 3px);font-size:12px;height:26px}.switch button{padding:4px 10px;font-size:13px;min-height:27px}.left{gap:12px}.coach>svg{width:45px;height:45px}.coach{gap:10px;padding:10px 12px;min-height:76px}.coach p{font-size:14px;line-height:1.45}.coach .words b{font-size:13px}.coach .ghost{font-size:13px}.ticket.plan{display:flex;align-items:stretch;gap:13px}.ticket .panelhead{min-height:26px}.period{font-size:15px}.field .between{margin-bottom:7px}.step{height:42px}.step input{font-size:19px}.range{margin-top:15px}.bar{padding:14px;gap:14px 6px}.stat .value{font-size:17px}.stat .title{font-size:13px}.stat .title svg{display:none}.stat .value small{font-size:12px}.bar .btn.confirm,.bar .btn.primary{width:100%;min-height:44px}.btn{font-size:15px;padding:10px 14px}.dhead{padding:12px 16px}.dbody{padding:16px}.dbody p{font-size:15px}.level{padding:12px;gap:10px}.level .num{font-size:19px}.level em{font-size:13px}.finish{flex-wrap:wrap;gap:9px;padding:14px}.finish .align{gap:12px}.big{font-size:25px}.meta{font-size:12px}.finish .muted{font-size:14px}.board:has(.journal) .chart{min-height:295px}.dbody .actions{flex-wrap:wrap}.bar .summarylink .title span{display:none}
+}
+@media(max-width:380px){.brand span{font-size:12px}nav{gap:6px}#stages>div{font-size:12px}#stages b{display:none}#stages .active b{display:grid}.chart .switch button{padding:3px 7px}.hit .order{font-size:11px}.coach{flex-wrap:wrap}.coach .words{min-width:70%}.bar .stat .value{font-size:16px}.stat .title{font-size:12px}.bar{padding:11px}.chapter{font-size:12px}.banner{gap:11px}.goal{font-size:13px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* Trading desk 2.0 */
+.vista{height:clamp(162px,13.2vw,211px)}
+#intel{background:#101e32f7;border-bottom:1px solid #30435d;position:sticky;top:0;z-index:11;backdrop-filter:blur(10px)}
+.briefing,.quick,.miniActions{display:flex;align-items:center;gap:16px}
+.briefing{min-height:50px;padding:5px 0}
+.intelTitle,.quick button{white-space:nowrap;font-size:14px;font-weight:700;line-height:1.45;min-height:33px}
+.intelTitle{color:var(--gold);padding-right:14px;border-right:1px solid #354b65}
+.ticker{min-width:0;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px;text-align:left;flex:1;color:#d8e6f8}
+.quick{margin-left:auto;flex-shrink:0}
+.editPx{background:#1c3c49;color:#83f4d4;padding:4px 12px;border-radius:6px;border:1px solid #37696e}
+#reports,#stages,.statement{scroll-margin-top:58px}
+#stages{height:62px}
+.coach p{font-size:15px}.ticket.journal{gap:12px}
+.intelLog{margin:16px 0}
+.intelLine{display:grid;grid-template-columns:86px 1fr;gap:12px;border-top:1px solid #304762;padding:13px 0;line-height:1.7;color:#bed0e7}
+.intelLine b{color:#b9c7d8}.intelLine.new b{color:var(--gold)}
+.miniActions{flex-wrap:wrap;gap:10px;margin:15px 0 0}
+.miniActions .btn{min-height:36px}
+.statement .meta{margin-top:12px}
+.statement .panelhead,#extended .panelhead{flex-wrap:wrap}
+.gapPair,.knobs,.netReadout,.reportGrid,.levelGrid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0}
+.gapPair{background:#0c1a2b;border-radius:8px;padding:13px 15px;gap:24px}
+.gapPair>div{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#b4c6df;font-size:14px;flex-wrap:wrap}
+.gapPair>div:first-child{border-right:1px solid var(--edge);padding-right:20px}
+.gapPair strong{font:700 19px var(--mono)}.gapPair small{font:13px "Microsoft YaHei",sans-serif}
+.threeParts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin:16px 0}
+.part{padding:14px;position:relative;background:#0d1a2b;border-radius:7px;border-top:3px solid var(--color);min-width:0}
+.skyC{--color:var(--blue)}.sunC{--color:var(--gold)}.seaC{--color:var(--teal)}
+.part+.part:before{content:"+";position:absolute;left:-18px;font:bold 22px var(--mono);color:#99b0ce;top:calc(50% - 14px)}
+.part b{font-size:15px}.part .between{flex-wrap:wrap;gap:4px}.part strong{color:var(--color);font:bold 19px var(--mono)}
+.math{font:italic 18px Georgia,serif;color:#bccee8;margin:13px 0 6px}.math sub{font:13px "Microsoft YaHei",sans-serif;vertical-align:-.22em}
+.numeric{font:600 16px/1.55 var(--mono);overflow-wrap:anywhere}
+.part small{font-size:13px;color:var(--muted);display:block;margin-top:7px}
+.totalFormula,.equationEnd{display:flex;justify-content:space-between;gap:7px 18px;align-items:center;flex-wrap:wrap;line-height:1.5}
+.totalFormula{border-radius:7px;background:#19353e;padding:12px 15px;color:var(--teal)}
+.equationEnd{padding:13px 0}
+.totalFormula b,.equationEnd b{font:700 17px/1.4 var(--mono)}
+.simControls{margin:18px 0}
+.simControls .range,.knobs .range{margin:16px 0}
+#simBody .box{margin-bottom:12px}
+.gridview{--energy:var(--teal);display:grid;grid-template-columns:minmax(110px,1fr) minmax(110px,1.3fr) minmax(110px,1fr);background:linear-gradient(115deg,#1a324f,#0c1728 50%,#213345);border:1px solid #2c435e;border-radius:10px;align-items:center;gap:14px;padding:16px;text-align:center;margin:16px 0}
+.congested{--energy:var(--gold)}
+.gridview strong{display:block;font:bold 34px/1.3 var(--mono);margin:3px 0}
+.gridview small{color:#b2c5e2;font-size:14px}
+.nodeWest strong{color:#91c7ff}.nodeEast strong{color:var(--gold)}
+.cable{color:var(--energy);font-size:15px}
+.wire{position:relative;display:flex;width:100%;height:10px;background:#24344b;border-radius:2px;margin:13px 0}
+.wire i{height:100%;background:repeating-linear-gradient(110deg,var(--energy) 0 7px,transparent 7px 9px);box-shadow:0 1px 9px #71f6d426}
+.cable span{font-size:14px;font-weight:600}
+.flag{white-space:nowrap}
+.netReadout>div,.knob{padding:12px 15px;background:#0b192b;border-radius:7px}
+.netReadout .row{font-size:14px}
+.knob{border:1px solid #385875}
+.timeTabs{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin:14px 0}
+.timeTabs button{padding:7px 3px;border-radius:5px;border:1px solid var(--edge);background:#192d48;font-size:14px;color:var(--muted)}
+.timeTabs button.on{border-color:#43bfa3;color:var(--teal);background:#153b3d}
+details{margin-top:16px;padding:12px 15px;background:#0f1b2d;border-radius:7px}
+summary{cursor:pointer;color:#ccd9ed;font-size:15px;font-weight:600}
+details[open] summary{margin-bottom:12px}
+.pxInputs{margin-top:15px}
+.pxInputs td{padding:6px 9px}
+.pxInputs input{background:#0a1627;color:var(--teal);border:1px solid #426077;width:82px;text-align:right;border-radius:6px;padding:6px 10px;appearance:textfield;font:600 17px var(--mono)}
+#pxWarn{color:var(--gold);margin:10px 0}
+.reviewTabs{width:fit-content;margin-bottom:20px}
+.reviewTabs button{padding:7px 22px;font-size:15px}.reviewTabs button.on{background:#244152;color:var(--teal)}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.metric{padding:15px 17px;background:#0b182a;border-radius:8px;display:flex;flex-direction:column;gap:5px}
+.metric span,.metric small{color:#bbcae0;font-size:14px}
+.metric strong{font:700 25px var(--mono);color:var(--teal)}
+.feedback{margin:16px 0 22px}
+.feedback>div{display:flex;gap:18px;padding:12px 0;border-bottom:1px solid #2c405a;color:#cfdbed;line-height:1.65}
+.feedback b{color:var(--gold);white-space:nowrap}
+#reports h3{margin:17px 0 10px}
+.reportGrid>div{min-width:0}.reportGrid .box{padding:15px 18px}
+.reportGrid .box+.note{margin-top:10px}
+.reportGrid .row{min-height:33px}
+.copy p+p{margin-top:6px}
+.errbar{position:relative;isolation:isolate;min-width:65px}
+.errbar i{position:absolute;right:0;top:0;bottom:0;opacity:.18;border-radius:3px;z-index:-1}
+.hasDelta{background:#213445}
+.levelGrid{gap:12px}
+.levelGrid .level{align-items:flex-start;padding:14px;gap:12px}
+.levelGrid .level+.level{margin-top:0}
+.levelCopy{flex:1}
+.levelCopy .small{min-height:43px;margin:7px 0}
+.levelCopy strong{font-size:17px}
+.levelCopy em{font-size:13px}
+.levelCopy .medals svg{width:17px;height:17px}
+.levelBottom{font-size:14px;color:#bdd0eb;display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px}
+.levelBottom b{color:var(--teal)}
+@media(min-width:1001px) and (max-height:850px){
+.vista{height:clamp(124px,17.4vh,151px)}#stages{height:51px}.briefing{min-height:45px}.head{height:53px}.banner h1{font-size:32px}
+}
+@media(max-width:980px){
+.threeParts{gap:18px}.part{padding:12px}.part+.part:before{left:-15px}.metrics{grid-template-columns:1fr 1fr}.numeric{font-size:15px}.part b{font-size:14px}
+.gapPair>div{align-items:flex-start;flex-direction:column;gap:4px}
+.levelCopy .small{min-height:60px}
+}
+@media(max-width:760px){
+.briefing,.quick{gap:10px}.intelTitle,.quick button,.ticker{font-size:13px}.quick button{gap:5px}.quick button svg{display:none}
+.levelGrid,.reportGrid,.threeParts,.netReadout,.knobs{grid-template-columns:1fr;gap:10px}
+.part+.part:before{display:none}.part{padding:12px 14px}.part .math{margin:5px 0}.part small{margin-top:4px}.levelCopy .small{min-height:0}
+#reports .metric{padding:12px}.feedback>div{display:block}.feedback b{display:block;margin-bottom:5px}.metric strong{font-size:21px}
+.levelGrid .level{gap:9px}.netReadout{margin:12px 0}
+#intel .intelTitle{padding-right:7px}.briefing .editPx{padding:4px 8px}
+}
+@media(max-width:680px){
+.vista{height:141px}.briefing{display:grid;grid-template-columns:auto 1fr;row-gap:4px;min-height:66px}
+.ticker{grid-column:1/-1;grid-row:2;font-size:13px;padding:1px 0}
+.quick{gap:9px;justify-content:flex-end}.quick button,.intelTitle{min-height:27px}
+#reports,#stages,.statement{scroll-margin-top:78px}
+#stages{height:49px}.intelLine{grid-template-columns:1fr;gap:4px;font-size:15px}.dbody{padding:14px}
+.gridview{grid-template-columns:1fr 1.15fr 1fr;gap:7px;padding:14px 6px;font-size:14px}
+.gridview strong{font-size:24px}.gridview small,.cable,.cable span{font-size:12px}
+#extended .between,.dbody .between{flex-wrap:wrap;gap:6px}
+.timeTabs{grid-template-columns:repeat(4,1fr)}
+.gapPair{gap:10px;padding:10px}.gapPair>div:first-child{padding-right:6px}.gapPair>div{font-size:13px}
+.gapPair strong{font-size:17px}.gapPair small{font-size:12px}
+.pxInputs table{font-size:12px}.pxInputs td,.pxInputs th{padding:6px 4px}.pxInputs input{width:56px;padding:5px;font-size:16px}
+.reviewTabs{width:100%}.reviewTabs button{font-size:14px;flex:1;padding:6px 8px}
+.totalFormula b,.equationEnd b{font-size:15px}.statement h2{font-size:16px}
+#reports .metric span,#reports .metric small{font-size:13px}.reportGrid .box{padding:10px 12px}.reportGrid .row{font-size:14px}
+.bar>.align:last-child{width:100%}.bar>.align:last-child button{flex:1;min-width:0;min-height:44px}
+.hit .order{font-family:"Microsoft YaHei",sans-serif;font-size:12px}.coach .ghost{display:none}
+}
+@media(max-width:380px){.quick{gap:6px}.quick button,.intelTitle{font-size:12px}#intel .intelTitle{padding-right:4px;gap:4px}.quick .editPx{padding-inline:4px}.hit .order{font-size:11px}.metric{overflow-wrap:anywhere}.reviewTabs button{padding:6px 3px;font-size:13px}.ticket .actions button{padding:8px 6px}.ticket .row{font-size:14px}.medals{gap:2px}}
+@media(max-width:530px){
+.chart:has([data-do=qty]) .panelhead{flex-wrap:wrap}
+.chart:has([data-do=qty]) .switch{width:100%;margin:1px 0}
+.chart:has([data-do=qty]) .switch button{flex:1}
+.chart:has([data-do=qty]) .plot{min-height:211px}
+.chart:has([data-do=qty]) .legend{gap:8px}
+.chart .hit button{min-height:44px}
+}
+@media(max-width:400px){.legend .unit{font-size:11px}.hit .order{letter-spacing:-.3px}}
+
+</style>
+</head>
+<body>
+<header><div class="wrap head">
+ <div class="brand"><svg viewBox="0 0 40 40" width="39" height="39" aria-hidden="true" shape-rendering="crispEdges"><path fill="#f08939" d="M18 4h17v4h-3v4h-4v4h7v5h-4v4h-5v4h-5v4h-4v4h-5V25H5v-6h4v-5h4V9h5z"/><path fill="#ffd356" d="M17 2h18v3h-4v4h-4v4h-3v3h10v3h-4v4h-5v4h-5v4h-4v4h-4v-5h2v-5h2v-4H4v-4h4v-5h4V7h5z"/><path fill="#fff1a0" d="M17 2h18v3H17zM12 7h5v3h-5zM8 12h4v3H8z"/></svg><strong>逐电</strong><span>储能交易员</span></div>
+ <nav aria-label="游戏工具"><button data-do="levels" id="levels"></button><button data-do="manual" id="manual"></button><button data-do="audio" id="audio" aria-label="音效"></button></nav>
+</div></header>
+<main>
+<section class="vista"><canvas id="sky" aria-hidden="true"></canvas><div class="wrap banner" id="banner"></div></section>
+<aside id="intel" aria-label="常驻关卡情报"></aside>
+<div class="wrap play">
+ <div id="stages" aria-label="当日流程"></div>
+ <div id="game"></div>
+ <div id="bottom"></div><div id="extended"></div>
+ <footer><span>逐电 2.0　·　教学模拟　·　虚构行情</span><button data-do="sources">结算假设与规则来源</button></footer>
+</div>
+</main>
+<dialog id="popup" aria-labelledby="dialogtitle"><div id="box"></div></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+'use strict';
+// 本文件的量价、线性边际报价与电站运行事件均为教学假设。
+// 区域系统的功率单位为吉瓦，单站的申报与合约电量单位为兆瓦时，价格单位为元/兆瓦时。
+const Regions=(()=>{
+  const BASE=25;
+  const clamp=(x,lo,hi)=>Math.min(hi,Math.max(lo,x));
+  const tenth=x=>Math.round(x*10)/10;
+  const money=x=>Math.round(clamp(x,0,1000));
+  function grid(day,i,stage='f',overrides={}){
+    const src=day.supply[stage][i];
+    const {load,sun,wind,westLoad}=src;
+    const cap=clamp(overrides.cap??src.cap,0,60);
+    const hydro=clamp(overrides.hydro??src.hydro,0,100);
+    const renew=sun+wind,net=load-renew;
+    // 单向传输，忽略网损。功率单位为吉瓦，两地边际价相等时满足：
+    // 14 × (西部负荷 + 送电 − 水电) = 12 × (广东净负荷 − 送电 − 基础供给)。
+    // 若两地都在零价段，优先满足广东超出本地基础供给的部分。
+    const e=net-BASE,w=westLoad-hydro;
+    const need=Math.max(0,Math.min(e,(12*e-14*w)/26));
+    const send=Math.min(need,cap);
+    const westPrice=money(14*(w+send)),eastPrice=money(12*(e-send));
+    const spread=eastPrice-westPrice;
+    const blocked=send===cap&&spread>0;
+    const status=blocked?'通道阻塞':!send&&spread<0?'送端价格更高':!send?'无需送电':send===cap?'满载同价':'两地同价';
+    const westUnit=westPrice>=1000?'价格上限':westPrice>0?'西部常规机组':'西部水电';
+    const eastUnit=eastPrice>=1000?'价格上限':eastPrice>500?'广东调峰机组':eastPrice>0?'广东常规机组':'广东零价电源';
+    return {westLoad,hydro,load,sun,wind,renew,net,base:BASE,cap,
+      desired:tenth(need),flow:tenth(send),residual:tenth(net-send),
+      westPrice,eastPrice,spread,blocked,westUnit,eastUnit,status};
+  }
+  // 三个阶段单独建模。日前在预报的基础上修订，运行日再根据实际情况更新。
+  // 每个修订项是该变量在该时段的最终取值。未修订项沿用上一个阶段。
+  const list=(fn)=>Array.from({length:8},(_,i)=>fn(i));
+  const increment=(prev,changes)=>prev.map((r,i)=>({...r,...changes[i]}));
+  function makeDay(spec){
+    const {profile,updates={},live={},positions={},events={},...d}=spec;
+    const f=list(i=>({load:profile.load[i],sun:profile.sun[i],wind:profile.wind[i],
+      westLoad:profile.westLoad[i],hydro:profile.hydro[i],cap:profile.cap[i]}));
+    const da=increment(f,updates),rt=increment(da,live);
+    d.regional=true;
+    d.supply={f,da,rt};
+    d.sun=f.map(r=>r.sun);
+    d.wind=f.map(r=>r.wind);
+    d.contract=list(i=>positions[i]?{q:positions[i][0],p:positions[i][1]}:null);
+    d.limits=list(i=>events[i]?{...events[i]}:null);
+    for(const kind of ['f','da','rt'])d[kind]=list(i=>grid(d,i,kind).eastPrice);
+    return d;
+  }
+  const specs=[
+    {
+      name:'丰水西来',label:'跨区送电',target:9000,focus:4,weather:'丰水',
+      desc:'跟踪西部来水，寻找广东日间低价窗口。',
+      news:'西部流域连续降雨，水电有望增发。通道午间仍有余量，晚峰可能满载。站内充电设备午间有短时检修风险。',
+      after:'西部午间可供水电上调，广东午间买价进一步降低。站内一组变流器临时检修，12 时最多充电 24 兆瓦时。少充会影响后续放电。',
+      lesson:'对比午间与晚峰。午间增加来水可以使两地价格一起下降。晚峰通道满载，西部增发没有全部传到广东。站内少充由设备检修引起。',
+      profile:{
+        load:    [86,81,98,117,111,117,123,106],
+        sun:     [0,0,5,23,39,23,3,0],
+        wind:    [11,12,11,8,10,9,6,10],
+        westLoad:[32,30,38,40,42,42,48,40],
+        hydro:   [54,56,65,67,74,69,68,62],
+        cap:     [45,45,45,45,45,45,45,45]
+      },
+      updates:{0:{hydro:56},1:{wind:14},2:{load:99},3:{sun:19},4:{hydro:76},5:{wind:8},6:{load:125},7:{hydro:60}},
+      live:{0:{load:84},1:{wind:11},2:{sun:7},3:{wind:9},4:{hydro:77},5:{load:115},6:{load:127,hydro:74},7:{hydro:63}},
+      events:{4:{buy:24,reason:'站内检修，午间少充'}}
+    },{
+      name:'通道满载',label:'节点价差',target:14500,focus:4,weather:'闷热',
+      desc:'送端有富余水电，广东为何仍需高价电源？',
+      news:'计划检修压缩了西电东送通道。西部有富余水电，广东晚峰负荷仍高。电站并网点晚间另有外送限制，分时卖电可分散风险。',
+      after:'18 时跨区通道限额下调，广东节点价格抬升。电站并网点另行收到局部限送通知，18 时最多放电 18 兆瓦时，21 时恢复。',
+      lesson:'通道满载时，广东新增需求由本地机组满足。试着增加西部水电，再扩大通道，比较两次广东价格的变化。电站限送另行影响实际量。',
+      profile:{
+        load:    [85,82,96,117,108,116,119,104],
+        sun:     [0,0,6,26,48,28,3,0],
+        wind:    [11,14,11,10,11,9,7,11],
+        westLoad:[33,31,37,40,42,44,48,42],
+        hydro:   [51,52,56,60,61,65,73,64],
+        cap:     [26,25,28,29,26,23,11,21]
+      },
+      updates:{0:{wind:12},1:{hydro:54},2:{load:99},3:{sun:23},4:{sun:50},5:{wind:8},6:{cap:9},7:{wind:9}},
+      live:{0:{hydro:56},1:{wind:12},2:{sun:3},3:{cap:27},4:{wind:10},5:{wind:12},6:{load:123,cap:8,hydro:80},7:{cap:26}},
+      events:{6:{sell:18,reason:'站侧并网点限送，实际少放'}}
+    },{
+      name:'来水骤减',label:'合约与偏差',target:11000,focus:1,weather:'转干',
+      desc:'外来电减少时，核算已签合约与实际少送的影响。',
+      news:'上游降雨减弱，西部水电可能回落，晚峰跨区线路有临时检修风险。留意凌晨买电和晚峰卖电两笔已签合约。',
+      after:'西部可供水电下修，晚峰送电能力仍有收紧风险。广东储能站的一组电池温度偏高，18 时最多放电 18 兆瓦时。合约量保持不变。',
+      lesson:'通道有余量也可能少送电。来水减少会抬升西部边际价并改变经济送电量。比较日前和实时的来电，实际少放的电量按广东实时价扣回。',
+      profile:{
+        load:    [87,79,101,118,118,119,125,106],
+        sun:     [0,0,5,20,41,25,2,0],
+        wind:    [12,15,12,9,8,9,6,9],
+        westLoad:[32,30,36,39,42,43,46,41],
+        hydro:   [54,56,53,52,55,59,66,59],
+        cap:     [44,44,44,44,44,44,44,44]
+      },
+      updates:{0:{hydro:51},1:{wind:17},2:{load:99},3:{hydro:47},4:{sun:44},5:{hydro:52},6:{hydro:46,cap:39},7:{hydro:51}},
+      live:{0:{load:85},1:{wind:15},2:{hydro:52},3:{wind:12},4:{hydro:48},5:{hydro:40},6:{hydro:34,cap:24},7:{hydro:42}},
+      positions:{1:[-12,110],6:[10,580]},
+      events:{6:{sell:18,reason:'电池温度偏高，实际少放'}}
+    },{
+      name:'正午零价',label:'光伏消纳',target:13000,focus:4,weather:'晴朗',
+      desc:'午间现货零价，核对合约电费和电池损耗。',
+      news:'周末午间负荷回落，光伏出力接近峰值。现货价可能触底。已签的午间购电合约有固定价格，站内进线有检修风险。',
+      after:'午间日前出清价降到零。午后有局地云层发展，实时价格仍会变化。储能站进线检修，12 时最多买入 21 兆瓦时。',
+      lesson:'零价只作用于相应现货分量。合约电费、实际少充或少放产生的偏差电费，以及放电磨损，仍需分别核对。',
+      profile:{
+        load:    [81,76,88,104,109,106,118,100],
+        sun:     [0,0,8,35,62,33,2,0],
+        wind:    [13,16,12,10,15,12,8,11],
+        westLoad:[32,29,34,37,39,42,46,39],
+        hydro:   [44,44,42,41,42,44,47,42],
+        cap:     [28,27,27,30,32,26,24,27]
+      },
+      updates:{0:{wind:15},1:{wind:17},2:{load:90},3:{sun:38},4:{load:104,sun:67},5:{wind:9},6:{load:120},7:{hydro:46}},
+      live:{0:{wind:10},1:{hydro:45},2:{wind:13},3:{load:107},4:{load:107,sun:50,wind:12},5:{sun:21},6:{load:122},7:{cap:24}},
+      positions:{4:[-10,90],6:[9,660]},
+      events:{4:{buy:21,reason:'站侧进线检修，午间少充'}}
+    },{
+      name:'夜风错峰',label:'峰谷迁移',target:14000,focus:1,weather:'大风',
+      desc:'夜间风电增强，寻找提前出现的用电高峰。',
+      news:'海上风电夜间增强。工业园将部分晚班生产提前到上午，9 时可能出现全日最高价。凌晨储能站有充电限额风险。',
+      after:'凌晨风电出力上调，上午工业负荷提前。储能站 3 时需配合站内测试，最多充电 22 兆瓦时，其他时段按中标计划执行。',
+      lesson:'比较凌晨、上午与傍晚的净负荷。风电增加和工业负荷错峰都可能转移峰谷。凌晨少充时，可比较提前充一部分与减少上午申报量的结果。',
+      profile:{
+        load:    [83,80,109,132,112,111,108,97],
+        sun:     [0,0,5,14,48,26,3,0],
+        wind:    [25,32,14,7,12,13,15,24],
+        westLoad:[31,30,37,40,42,44,46,39],
+        hydro:   [47,44,46,46,48,47,50,48],
+        cap:     [26,26,26,20,27,26,30,26]
+      },
+      updates:{0:{wind:24},1:{wind:36},2:{load:114},3:{load:134},4:{sun:45},5:{wind:10},6:{wind:17},7:{wind:26}},
+      live:{0:{wind:29},1:{wind:30},2:{load:116},3:{load:124,sun:19},4:{wind:10},5:{sun:30},6:{load:110},7:{load:101}},
+      positions:{1:[-8,115],3:[7,640]},
+      events:{1:{buy:22,reason:'站内测试，凌晨少充'}}
+    },{
+      name:'双峰考验',label:'综合挑战',target:25400,focus:1,weather:'高温',
+      desc:'在通道检修和电站降额下管理两轮充放电与合约。',
+      news:'早间工业负荷上升，午间光伏出力充足。西电东送通道预计晚峰检修，电站同时有午间少充、晚峰降额的风险。关注合约持仓与备用冷却成本。',
+      after:'午间站内检修将 12 时充电上限降至 25 兆瓦时。晚峰温度预警，18 时最多放电 16 兆瓦时，租用备用冷却可解除高温限制。冷却无法补回午间少充的电量。',
+      lesson:'一份合约锁住部分价格，无法消除实际少送的结算风险。评估备用冷却时要用当时可用电量。也可尝试把午间充电分到两个时段。',
+      profile:{
+        load:    [89,81,110,126,118,122,130,115],
+        sun:     [0,0,4,16,59,37,3,0],
+        wind:    [13,19,12,8,10,10,8,8],
+        westLoad:[32,29,37,40,44,46,50,42],
+        hydro:   [51,51,55,58,59,57,57,55],
+        cap:     [31,33,29,25,32,26,18,27]
+      },
+      updates:{0:{wind:15},1:{wind:20},2:{load:112},3:{wind:6},4:{sun:56},5:{hydro:54},6:{cap:17},7:{load:118}},
+      live:{0:{hydro:55},1:{wind:16},2:{wind:11},3:{sun:12},4:{sun:45},5:{wind:6},6:{cap:14,load:131},7:{cap:33}},
+      positions:{1:[-10,109],3:[9,580],4:[-15,128],6:[12,790]},
+      events:{4:{buy:25,reason:'站内检修，午间少充'}},
+      limitOut:16,cost:3900
+    }
+  ];
+  const days=specs.map(makeDay);
+  // 自由局按实际可执行的三条保守路线验证至少存在一种达标解。
+  // 路线仅用于筛选关卡，不向玩家暴露日前或实时结果。
+  function reachable(d){
+    const offset=d.contract.reduce((v,c,i)=>v+(c?c.q*(c.p-d.da[i]):0),0);
+    const buy=i=>Math.min(30,d.limits[i]?.buy??30);
+    const sell=i=>Math.min(d.limits[i]?.sell??30,i===6?(d.limitOut??30):30);
+    function evening(i){
+      const out=buy(i)*.9,early=Math.min(sell(6),out);
+      return early*d.da[6]+(out-early)*d.da[7]-out*20-buy(i)*d.da[i];
+    }
+    const morning=buy(1)*(.9*(d.da[3]-20)-d.da[1]);
+    return offset+Math.max(evening(1),evening(4),morning+evening(4))>=d.target+400;
+  }
+  function randomDay(seed=1){
+    let state=seed>>>0;
+    function pick(a,b){
+      state=(Math.imul(1664525,state)+1013904223)>>>0;
+      return a+Math.floor((b-a+1)*state/4294967296);
+    }
+    for(let turn=0;turn<24;turn++){
+      const source=days[pick(0,days.length-1)];
+      const profile={},updates={},live={};
+      for(const field of ['load','sun','wind','westLoad','hydro','cap']){
+        const drift=pick(-3,3);
+        const span=field==='load'||field==='hydro'?5:3;
+        const low=field==='sun'?0:field==='cap'?5:1;
+        profile[field]=list(i=>{
+          const base=source.supply.f[i][field];
+          const dark=field==='sun'&&base===0;
+          const shock=drift+pick(-span,span);
+          const shift=pick(-2,2);
+          const step=(phase,delta)=>dark?0:Math.max(low,source.supply[phase][i][field]+shock+delta);
+          (updates[i]??={})[field]=step('da',shift);
+          (live[i]??={})[field]=step('rt',shift+pick(-3,3));
+          return step('f',0);
+        });
+      }
+      const buyHour=source.focus===4?4:1;
+      const sellHour=source.name==='夜风错峰'?3:6;
+      const constrained=pick(0,1)?buyHour:sellHour;
+      const buying=constrained===buyHour;
+      const limit=pick(17,25);
+      const events={[constrained]:{[buying?'buy':'sell']:limit,reason:buying?'站内检修，实际少充':'局部送出受限，实际少放'}};
+      const verb=buying?'充电':'放电';
+      const d=makeDay({
+        name:'自由值班',label:'随机行情',weather:source.weather,focus:buyHour,target:9000,
+        profile,updates,live,events,
+        desc:'在两地供需波动中安排充放电，核对合约与调度偏差。',
+        news:'本局有购电和售电合约。'+(3*constrained)+' 时站侧可能限制'+verb+'，请结合风光预测和西电东送余量制定计划。',
+        after:'运行日 '+(3*constrained)+' 时，电站受'+(buying?'设备检修':'并网点送出能力')+'影响，最多'+verb+' '+limit+' 兆瓦时。其余时段仍需满足电量约束。',
+        lesson:'检查通道满载与两地价差是否同时出现。再核对站侧执行量，比较同一行情下分时申报和集中申报的结果。'
+      });
+      d.contract[buyHour]={q:-10,p:Math.max(10,d.f[buyHour]+pick(-50,65))};
+      d.contract[sellHour]={q:9,p:clamp(d.f[sellHour]+pick(-105,80),30,1000)};
+      if(reachable(d))return d;
+    }
+    // 极端随机序列回退到可核验的双峰场景。
+    const fallback=makeDay(specs[5]);
+    return {...fallback,name:'自由值班',label:'随机行情',target:9000};
+  }
+  return {days,grid,randomDay};
+})();
+if(typeof module!=='undefined'&&module.exports)module.exports=Regions;
+
+</script>
+<script>
+'use strict';
+// 预测针对日前出清价。基准策略只使用给定的价格序列，交易员的限价和实时执行单独核算。
+const Analyst=(()=>{
+  const money=x=>Math.round(x*100)/100||0;
+  const num=x=>money(x).toLocaleString('zh-CN',{maximumFractionDigits:2});
+  const slot=i=>String(i*3).padStart(2,'0')+':00';
+  const wear=20, sellCost=q=>money(Math.max(0,q)*wear);
+  const sum=(list,fn)=>list.reduce((s,v,i)=>s+fn(v,i),0);
+  const series=(values,n)=>{
+    if(!Array.isArray(values)||values.length!==n||!Array.from(values).every(Number.isFinite))
+      throw new TypeError('预测和出清价格必须是等长的数字数组。');
+    return values;
+  };
+  const extreme=(values,f)=>{
+    const value=f(...values);
+    return values.map((v,i)=>v===value?i:-1).filter(i=>i>=0);
+  };
+  const same=(a,b)=>a.length===b.length&&a.every((v,i)=>v===b[i]);
+  const choose=(list,fn)=>list.reduce((target,v)=>!target||fn(v)>fn(target)?v:target,null);
+  const action=q=>q===0?'待机':`${q>0?'放':'充'}电 ${num(Math.abs(q))} 兆瓦时`;
+
+  // 申报最小步长 0.1 兆瓦时。充电一步入库 0.09，放电一步扣减 0.10。
+  // 每个时段把“充电、待机、放电”从同一上一层转移，禁止段内同时买卖。
+  // 同余电量的候选按“前一层收益 − 序号 × 每步收益”排序。滑动窗口限制单段至多 300 步。
+  // 复杂度为时段数 × 3001 个电量状态。收益相同优先减少吞吐量，避免零价或平价时多余交易。
+  function dispatch(prices){
+    const cap=3000, maxSteps=300, length=cap+1, slots=prices.length;
+    const index=new Int16Array(length), score=new Float64Array(length), volume=new Int32Array(length);
+    const back=[];
+    let prior=new Float64Array(length).fill(-Infinity), used=new Int32Array(length);
+    prior[0]=0;
+    for(const p of prices){
+      const after=prior.slice(), qty=used.slice(), how=new Int16Array(length);
+      for(const dir of [-1,1]){
+        const stride=dir<0?9:-10, gain=Math.round((dir<0?-p:p-wear)*10000);
+        for(let offset=0;offset<Math.abs(stride);offset++){
+          let left=0,right=0;
+          for(let k=0,s=dir<0?offset:cap-offset;s>=0&&s<=cap;k++,s+=stride){
+            while(left<right&&index[left]<k-maxSteps)left++;
+            if(left<right){
+              const value=score[left]+k*gain, v=volume[left]+k;
+              if(value>after[s]||value===after[s]&&v<qty[s]){
+                after[s]=value;qty[s]=v;how[s]=(k-index[left])*dir;
+              }
+            }
+            if(prior[s]===-Infinity)continue;
+            const value=prior[s]-k*gain, v=used[s]-k;
+            while(right>left&&(score[right-1]<value||score[right-1]===value&&volume[right-1]>=v))right--;
+            index[right]=k;score[right]=value;volume[right]=v;right++;
+          }
+        }
+      }
+      prior=after;used=qty;back.push(how);
+    }
+    let soc=0;
+    const result=Array(slots);
+    for(let i=slots-1;i>=0;i--){
+      const q=back[i][soc];result[i]=q/10;
+      soc+=q*(q<0?9:10);
+    }
+    return result;
+  }
+  // 比较在完全相同的设备约束下进行。此处一次性对日收益取整至分，无限价、合同或调度修正。
+  const value=(acts,prices)=>money(sum(acts,(q,i)=>q*prices[i]-Math.max(q,0)*wear));
+  function benchmark(prices,base,actual){
+    const actions=dispatch(prices);
+    const optimalActions=same(prices,actual)?actions.slice():dispatch(actual);
+    const baseActions=same(base,prices)?actions.slice():same(base,actual)?optimalActions.slice():dispatch(base);
+    const optimal=value(optimalActions,actual), realized=value(actions,actual), baseRealized=value(baseActions,actual);
+    return {actions,optimalActions,baseActions,predicted:value(actions,prices),realized,optimal,baseRealized,
+      gap:money(optimal-realized),gain:money(realized-baseRealized)};
+  }
+
+  // 分步替换价格、成交量、合同基差与实测量。同一行的价差影响先固定申报量，避免混入落选影响。
+  function attribute(rows,orders,result){
+    let plan=0,repriced=0,won=0,plannedWear=0,hedgedPlan=0,hedgedRepriced=0;
+    for(const row of rows){
+      const i=row.i, q=orders[i]?.q||0, r=result.rows[i], win=r.win;
+      const estimate=money(q*row.forecast-sellCost(q)), revised=money(q*row.actual-sellCost(q));
+      const matched=money(win*row.actual);
+      // 界面申报时的预计净收益包含合约，只有超出或不足合约的电量暴露在日前价上。
+      const exposed=q-(r.cq||0),long=r.long||0;
+      const allInEstimate=money(long+money(exposed*row.forecast)-sellCost(q));
+      const allInRevised=money(long+money(exposed*row.actual)-sellCost(q));
+      row.q=q;row.win=win;
+      row.impact=money(revised-estimate);
+      row.exposure=money(exposed);
+      row.hedgedImpact=money(allInRevised-allInEstimate);
+      row.planImpact=row.hedgedImpact;
+      row.hedgedFill=money(r.da-sellCost(win)-allInRevised);
+      row.fill=money(matched-sellCost(win)-revised);
+      row.execution=r.rt;
+      row.delta=money(r.act-win);
+      plan+=estimate;repriced+=revised;won+=matched;plannedWear+=sellCost(win);
+      hedgedPlan+=allInEstimate;hedgedRepriced+=allInRevised;
+    }
+    const bridge={
+      plan:money(plan),price:money(repriced-plan),fill:money(won-plannedWear-repriced),
+      contract:money(result.da-won),execution:money(result.rt),wear:money(plannedWear-result.wear),
+      backup:money(-(result.fee||0)),net:money(result.net)
+    };
+    const planBridge={
+      plan:money(hedgedPlan),price:money(hedgedRepriced-hedgedPlan),fill:money(result.da-plannedWear-hedgedRepriced),
+      execution:bridge.execution,wear:bridge.wear,backup:bridge.backup,net:bridge.net
+    };
+    return {bridge,planBridge};
+  }
+
+  function condition(d,r){
+    const i=r.i, pre=d.supply?.f?.[i], da=d.supply?.da?.[i];
+    if(pre&&da){
+      const changes=[
+        ['广东负荷','load',1,'核对气温和工作日用电'],
+        ['广东光伏','sun',-1,'检查云层变化，重算净负荷'],
+        ['广东风电','wind',-1,'对照风速预报，重算净负荷'],
+        ['西部可供水电','hydro',-1,'复核来水，再看可外送余量'],
+        ['送电通道上限','cap',-1,'比较限额与原定送电需求'],
+        ['西部负荷','westLoad',1,'复核送端自用负荷与可外送余量']
+      ].map(([name,k,dir,check])=>({name,change:money(da[k]-pre[k]),dir,check}));
+      // 并列供需变化只提供核对线索，不能把单一变量当作价差的唯一原因。
+      const c=choose(changes.filter(v=>v.change*v.dir*r.error<0),v=>Math.abs(v.change));
+      if(c)return `该段${c.name}比系统预报${c.change>0?'高':'低'} ${num(Math.abs(c.change))} 吉瓦。下次${c.check}。`;
+      return '复核两地净负荷、可送电量和通道余量，尤其关注边际机组切换。';
+    }
+    if((d.sun?.[i]||0)>=20)return `下次按光伏${r.error<0?'减发':'增发'}再算一遍净负荷，观察这个时段的电价变化。`;
+    if(i===6||i===7)return '复核晚峰用电和光伏退出时间，再估算卖电收入。';
+    if(i<=1)return '检查夜间风电和低谷负荷，判断是否要提前充电。';
+    return '比较相邻时段的负荷和风光出力，核对净负荷变化。';
+  }
+  function feedback(d,a,orders,result){
+    const r=a.rows[a.worst], ref=a.reference;
+    const baseMsg=a.improvement===0?'与系统基准持平':`比系统基准${a.improvement>0?'少':'多'} ${num(Math.abs(a.improvement))} 元/兆瓦时`;
+    const verdict=a.changed?`调整了 ${a.changed} 个时段，平均绝对误差${baseMsg}。`:'沿用系统预测，本次误差反映系统基准。';
+    let accuracy;
+    if(!r.absError)accuracy='各时段预测都与日前价一致。下次选一组随机行情，检验新情境下的判断。';
+    else {
+      const label=a.worstIndices.length>1?`有 ${a.worstIndices.length} 段误差并列最大。以 ${slot(r.i)} 为例，`:`${slot(r.i)} 误差最大，`;
+      const revert=a.changed&&r.absError>Math.abs(r.baseError)?`系统原报 ${num(r.base)} 元，复查这次调整的依据。`:'';
+      accuracy=`${label}预测 ${num(r.forecast)} 元，日前价 ${num(r.actual)} 元，${r.error>0?'高估':'低估'} ${num(r.absError)} 元/兆瓦时。${revert||condition(d,r)}`;
+    }
+    let strategy;
+    if(ref.gap>0){
+      const i=choose(a.rows.filter(v=>ref.actions[v.i]!==ref.optimalActions[v.i]),v=>Math.abs((ref.actions[v.i]-ref.optimalActions[v.i])*v.error))?.i;
+      strategy=`按本次预测排程，按日前价核算比事后最优少 ${num(ref.gap)} 元。${i===undefined?'':`对照 ${slot(i)}，预测方案${action(ref.actions[i])}，事后方案${action(ref.optimalActions[i])}。`}`;
+    }else if(!ref.optimal){
+      strategy='当天价差不足以覆盖损耗和磨损，参考策略的最优选择是待机。';
+    }else{
+      strategy='按本次预测排程，在日前价下已达到参考最优收益。可继续检查限价是否让关键交易落选。';
+    }
+    if(a.changed&&a.improvement>0&&ref.gain<0)strategy=`平均误差下降，参考策略却比系统方案少赚 ${num(-ref.gain)} 元。优先检查充放电时段的选择。`;
+    if(a.changed&&a.improvement<0&&ref.gain>0)strategy=`平均误差上升，参考策略比系统方案多赚 ${num(ref.gain)} 元。复核交易时段排序是否更准。`;
+    const missed=choose(result.rows.filter(t=>t.q&&!t.pass),t=>Math.abs(a.rows[t.i].fill));
+    const short=choose(result.rows.filter(t=>t.act!==t.win),t=>Math.abs(t.rt));
+    const equal=choose(result.rows.filter(t=>t.win&&t.act===t.win),t=>Math.abs(t.real-t.price));
+    let execution;
+    if(missed){
+      const t=missed, bid=orders[t.i].bid;
+      execution=`${slot(t.i)} ${t.q<0?'最高买价':'最低卖价'} ${num(bid)} 元，${t.q<0?'低于':'高于'}日前价 ${num(t.price)} 元，申报落选。复盘时只调这笔限价，比较后续余电。`;
+    }else if(short){
+      const t=short;
+      execution=`${slot(t.i)} ${t.event||'实际量与中标量有差额'}，实时偏差电费 ${num(t.rt)} 元。核查设备可用功率及此前各段的余电。`;
+    }else if(equal){
+      const t=equal;
+      execution=`${slot(t.i)} 日前价 ${num(t.price)} 元，实时价 ${num(t.real)} 元。中标和实测均为 ${num(t.win)} 兆瓦时，实时偏差电费为零。`;
+    }else execution='本局没有中标量，无法从成交收益判断预测效果。可先配对一笔低价充电与稍后高价放电。';
+    return {verdict,tips:[accuracy,strategy,execution]};
+  }
+
+  function assess(d,forecast,orders,result){
+    const count=d.da.length;
+    if(!count)throw new RangeError('至少需要一个时段。');
+    const prices=series(forecast??d.f,count), actual=series(d.da,count), base=series(d.f,count);
+    const rows=prices.map((forecast,i)=>{
+      const error=money(forecast-actual[i]),baseError=money(base[i]-actual[i]);
+      return {i,forecast,base:base[i],actual:actual[i],error,absError:Math.abs(error),baseError};
+    });
+    const mean=fn=>sum(rows,fn)/count;
+    const rawMae=mean(r=>r.absError),rawBaseMae=mean(r=>Math.abs(r.baseError));
+    const worstIndices=extreme(rows.map(r=>r.absError),Math.max);
+    const peaks=extreme(prices,Math.max),valleys=extreme(prices,Math.min);
+    const actualPeaks=extreme(actual,Math.max),actualValleys=extreme(actual,Math.min);
+    const a={
+      rows,mae:money(rawMae),baseMae:money(rawBaseMae),improvement:money(rawBaseMae-rawMae),
+      rmse:money(Math.sqrt(mean(r=>r.error*r.error))),bias:money(mean(r=>r.error)),
+      changed:rows.filter(r=>r.forecast!==r.base).length,
+      high:rows.filter(r=>r.error>0).length,low:rows.filter(r=>r.error<0).length,exact:rows.filter(r=>r.error===0).length,
+      peaks,valleys,actualPeaks,actualValleys,peakHit:same(peaks,actualPeaks),valleyHit:same(valleys,actualValleys),
+      worst:worstIndices[0],worstIndices,
+      reference:benchmark(prices,base,actual),...attribute(rows,orders,result)
+    };
+    return Object.assign(a,feedback(d,a,orders,result));
+  }
+  return {assess};
+})();
+if(typeof module!=='undefined'&&module.exports)module.exports=Analyst;
+
+</script>
+<script>
+'use strict';
+const Trading=(()=>{
+  const regions=typeof module!=='undefined'&&module.exports?require('./regimes.js'):Regions;
+  const CAP=30, RATE=30, EFF=0.9, WEAR=20;
+  const round=x=>Math.round(x*100)/100;
+  const times=Array.from({length:9},(_,i)=>('0'+3*i).slice(-2)+':00');
+  const days=[
+    {name:'晴日初盘',label:'新手教学',target:8500,focus:4,weather:'晴朗',
+     desc:'掌握充放电和报价，完成一次低买高卖。',
+     news:'中午光伏充足，傍晚居民用电量攀升。观察两段电价的落差，别忘了充电损耗。',
+     f:[290,200,335,425,120,310,650,445],
+     da:[302,192,349,408,115,328,635,429],
+     rt:[275,185,338,422,105,303,685,408],
+     sun:[0,0,5,29,55,36,4,0],wind:[15,17,16,12,13,12,10,12],
+     after:'晴天光伏出力稳定，电站可按日前计划运行。实时价仍在变化，留意它实际作用于多少电量。',
+     lesson:'晚高峰卖出的电量少于午间买入量。把充电损耗和放电磨损都算进去，才知道价差够不够。'},
+    {name:'云团过境',label:'报价挑战',target:10500,focus:4,weather:'多云',
+     desc:'午间光伏预测有误，考虑准备第二个买入时段。',
+     news:'午间可能有云团经过，光伏出力存在下修风险。凌晨风电稳定，午间买价限得太紧就可能落选。',
+     f:[275,185,372,478,135,342,716,418],
+     da:[261,175,390,468,295,361,725,398],
+     rt:[238,201,373,450,356,405,697,435],
+     sun:[0,0,3,31,48,30,5,0],wind:[13,22,14,10,8,11,9,12],
+     after:'午间云层比预报更厚，光伏供给减少，日前午间出清价升至 295 元。运行日中午线路限流，若有中标充电，最多只能买入 20 兆瓦时。',
+     lesson:'最高买价决定能否买到电。午间少充的部分可收回实时偏差电费，同时也会减少后续可卖电量。',limitIn:20},
+    {name:'酷暑晚峰',label:'风险决策',target:14000,focus:4,weather:'高温',
+     desc:'权衡备用冷却费用与高价少送电的风险。',
+     news:'高温推高晚峰需求。18 时电池可能因散热不足降额，出清后可决定是否租用备用冷却设备。',
+     f:[315,204,363,534,156,373,800,565],
+     da:[318,210,390,540,165,415,835,589],
+     rt:[282,225,377,511,188,386,975,560],
+     sun:[0,0,5,31,55,34,5,0],wind:[10,14,13,9,8,9,8,7],
+     after:'站内温度预警。18 时最多只能放电 15 兆瓦时，备用冷却能恢复到原定功率。实时价尚未公布，预计在 700～1,000 元之间。',
+     lesson:'限功率时少送的每一兆瓦时都按实时价结算。比较避免的偏差支出、增加的磨损和备用费用，再判断这笔投入是否值得。',limitOut:15,cost:3200}
+  ];
+
+  days.push(...regions.days);
+  const randomDay=regions.randomDay;
+  const signedContract=(d,i)=>d.contract?.[i]??{q:0,p:0};
+  function settlement(q,p,win,price,act,real){
+    const long=round(q*p),dayDiff=round((win-q)*price),da=round(long+dayDiff);
+    const delta=round(act-win),rt=round(real*delta),gross=round(da+rt),cost=round(Math.max(0,act)*WEAR);
+    return {cq:q,cp:p,long,dayDiff,da,delta,rt,gross,cost,cash:round(gross-cost),gap:round(real-price),dayQty:round(win-q)};
+  }
+  function forecastGrid(d,i){
+    if(d.regional)return regions.grid(d,i,'f');
+    const p=d.f[i], clean=d.sun[i]+d.wind[i], net=Math.round((p+26)/7.65);
+    return {load:net+clean,renew:clean,net};
+  }
+  function plan(d,orders,forecast=d.f){
+    let soc=0,net=0,buy=0,sell=0,count=0;
+    const rows=orders.map((o,i)=>{
+      let prev=soc,q=o?o.q:0,p=forecast[i],c=signedContract(d,i),cash=settlement(c.q,c.p,q,p,q,p).cash;
+      if(o)count++;
+      if(q<0) buy-=q;else sell+=q;
+      soc=round(soc-(q<0?EFF*q:q));net=round(net+cash);
+      let err=soc<0?'可放电量不足':soc>CAP?'超出电池容量':Math.abs(q)>RATE?'超过功率上限':'';
+      return {i,q,p,cash,soc,prev,err};
+    });
+    return {count,buy:round(buy),sell:round(sell),rows,net,soc,err:rows.find(r=>r.err)};
+  }
+  function run(d,orders,backup=false){
+    let soc=0,actual=0,totalDA=0,totalRT=0,wear=0,buy=0,sell=0,filled=0;
+    const fee=backup?d.cost||0:0;
+    const rows=orders.map((o,i)=>{
+      const q=o?o.q:0,price=d.da[i],real=d.rt[i],bid=o?o.bid:null;
+      const pass=!o||(q>0?price>=bid:price<=bid);
+      const prev=soc,start=actual;
+      let win=pass?q:0,why=!o?'本段待机':!pass?(q<0?'买价低于出清价':'卖价高于出清价'):'全量中标';
+      if(win>soc){win=soc;why=soc?'余电不足，部分中标':'没有余电，无法放电'}
+      if(win<0&&round(soc-win*EFF)>CAP){win=-Math.floor((CAP-soc)/EFF*100+1e-7)/100;why=win?'容量受限，部分中标':'电池满载，无法充电'}
+      soc=round(soc-(win<0?win*EFF:win));
+      let act=win,event='';
+      const bound=d.limits?.[i];
+      if(bound?.buy!=null&&act< -bound.buy){act=-bound.buy;event=bound.reason||'设备限制充电'}
+      if(bound?.sell!=null&&act>bound.sell){act=bound.sell;event=bound.reason||'设备限制放电'}
+      if(i===4&&d.limitIn&&act< -d.limitIn){act=-d.limitIn;event='线路限流，实际少充'}
+      if(i===6&&d.limitOut&&!backup&&act>d.limitOut){act=d.limitOut;event='高温降额，实际少送'}
+      if(act>actual){act=actual;event='此前少充，电量不足'}
+      if(act<0&&round(actual-act*EFF)>CAP){act=-Math.floor((CAP-actual)/EFF*100+1e-7)/100;event='可用容量不足'}
+      actual=round(actual-(act<0?act*EFF:act));
+      const c=signedContract(d,i),terms=settlement(c.q,c.p,win,price,act,real);
+      const {da,rt,cost}=terms;
+      totalDA+=da;totalRT+=rt;wear+=cost;
+      if(act<0)buy-=act;else sell+=act;
+      if(win)filled++;
+      return {i,q,bid,price,real,pass,win,act,prev,soc,start,actual,why,event,...terms};
+    });
+    const total=k=>round(rows.reduce((a,r)=>a+r[k],0));
+    return {rows,backup,fee,soc,actual,filled,long:total("long"),dayDiff:total("dayDiff"),gross:total("gross"),buy:round(buy),sell:round(sell),da:round(totalDA),rt:round(totalRT),wear:round(wear),net:round(totalDA+totalRT-wear-fee)};
+  }
+  return {CAP,RATE,EFF,WEAR,round,times,days,randomDay,forecastGrid,plan,run,settlement,signedContract};
+})();
+if(typeof module!=='undefined')module.exports=Trading;
+
+</script>
+<script>
+'use strict';
+// Low-resolution layers are drawn on a shared baseline to keep the river and skyline in perspective.
+function drawStation(level,stage,slot){
+ const c=document.getElementById('sky'),g=c.getContext('2d'),H=120,W=Math.round(H*c.clientWidth/c.clientHeight);
+ c.height=H;c.width=W;g.imageSmoothingEnabled=false;
+ const compact=W<450;
+ const x0=Math.floor(W*(compact?.69:.541)),base=82,k=Math.min(1,W/555),space=Math.max(0,W-x0);
+ const night=stage>=2&&(slot===0||slot===1||slot>=6),cloudy=[1,3,5,7,9].includes(level),hot=[2,4,8].includes(level);
+ let seed=1045;function R(a,b){seed=Math.imul(1664525,seed)+1013904223|0;return a+Math.floor(((seed>>>0)/4294967296)*(b-a+1))}
+ const rect=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
+ function line(x,y,u,v,col,n=1){
+  let m=Math.max(Math.abs(x-u),Math.abs(y-v),1); for(let i=0;i<=m;i++)rect(x+(u-x)*i/m,y+(v-y)*i/m,n,n,col)
+ }
+ function disk(x,y,r,color){for(let j=-r;j<=r;j++){let l=Math.round(Math.sqrt(r*r-j*j));rect(x-l,y+j,2*l+1,1,color)}}
+ function grad(t,b,colors){let a=g.createLinearGradient(0,t,0,b);colors.forEach((v,i)=>a.addColorStop(i/(colors.length-1),v));rect(0,t,W,b-t,a)}
+ grad(0,86,night?['#121c40','#243975','#68519a','#ed8990']:cloudy?['#354b80','#718eb8','#c6abba','#ffd293']:hot?['#395494','#bf7198','#ff9267','#ffe094']:['#2752a2','#6486d5','#d394bc','#ffad89','#ffdb85']);
+ for(let i=0;i<Math.round(W/3);i++){let x=R(0,W),y=R(0,56);rect(x,y,1,1,night?'#f8f7ff9c':'#f9d6fe5a');if(i%19===0){rect(x-1,y,3,1,'#ffffff94');rect(x,y-1,1,3,'#ffffff94')}}
+ let yy=night?28:52;
+ const glow=g.createRadialGradient(x0,yy,7,x0,yy,76);glow.addColorStop(0,night?'#9dcbff70':'#ffed97e5');glow.addColorStop(1,'#ffc06300');rect(x0-80,0,160,86,glow);
+ disk(x0,yy,night?9:15,night?'#e1f5ff':'#fff7ba');
+ if(night)disk(x0-4,yy-2,8,'#43588e');
+ function cloud(x,y,l,depth){
+  const hue=night?['#344780','#625890','#d78aaa']:depth?['#525e9b','#a578a9','#f8948a']:['#c98db7','#ffafaa','#ffd29e'];
+  for(let q=0;q<2;q++){
+   for(let i=0;i<l;i+=2){
+    let h=Math.floor((Math.sin(i/l*Math.PI)+.7*Math.sin(i/7)+.37*Math.sin(i/2.8)+.5*Math.sin(i/14))*(depth?7:3.1))+R(0,1);
+    if(h>0){rect(x+i,y-h,2,h,hue[1]);if(h>=4)rect(x+i,y-h,2,h-3,hue[0]);rect(x+i,y-R(0,1),2,1,hue[2])}
+   }
+   y+=R(2,4);x+=R(4,20);l*=.55;
+  }
+ }
+ for(let j=0;j<Math.ceil(W/68);j++){let x=R(-50,W);cloud(x,R(5,43),R(35,92),cloudy||j%4===1)}
+ cloud(x0-135,33,106,1);cloud(x0+22,43,85,0);
+ for(let i=0;i<W/4;i++){let x=R(0,W),y=R(27,70);rect(x,y,R(2,27),1,night?'#ec86ba28':y<44?'#fda8b856':'#fff3ad7c')}
+ // Distant hills and urban layers
+ for(let x=0;x<W;x+=2){
+   const h=Math.floor(7+4*Math.sin(x/16)+2*Math.sin(x/5)+3*Math.sin(x/35)+R(0,2));
+   rect(x,base-h,2,h,night?'#424278':'#b2779f')
+ }
+ function block(x,y,w,h,deep=false){
+   const col=night?['#17294d','#24365c','#545184']:deep?['#263b66','#384e79','#9c7193']:['#604f83','#81608d','#d88b9c'];
+   rect(x,y,w,h,col[0]);rect(x,y,Math.ceil(w*.42),h,col[1]);rect(x,y,1,h,col[2]);
+   rect(x,y,w,1,deep?'#967993':'#ffb099');
+   const tone=R(0,3);
+   for(let j=y+2;j<y+h-1;j+=2) for(let i=x+2;i<x+w-1;i+=3)if(R(0,3))rect(i,j,2,1,R(0,5)<1?'#ffda8c':tone===1?'#83abcc90':'#ef9a9163');
+   if(w>7&&R(0,2)){rect(x+2,y-2,w-4,2,col[0]);rect(x+2,y-2,w-4,1,col[2])}
+ }
+ for(let i=-8;i<W;){let w=R(3,10),h=R(6,21);block(i,base-h,w,h);i+=w+R(0,3)}
+ let towerX=x0+Math.round(Math.min(space*.25,88)), cbd=x0-Math.round(91*k);
+ function highrise(x,w,h,t){
+   block(x,base-h,w,h,true);
+   for(let j=1;j<w-1;j+=3)rect(x+j,base-h,1,h,t?'#88a0b577':'#131e4966');
+   if(t){rect(x+1,base-h-4,w-2,5,'#334c7c');rect(x+3,base-h-7,w-6,6,'#445688');rect(x+1,base-h-4,1,4,'#ffcd89');rect(x+w-3,base-h-6,1,h,'#ff8884')}
+   else {for(let a=0;a<5;a++)rect(x+a*2,base-h-5+a,2,6-a,'#344573');rect(x+1,base-h-9,1,9,'#344573')}
+ }
+ highrise(cbd-20,10,32,0);highrise(cbd-4,13,47,1);highrise(cbd+13,10,39,0);highrise(cbd+27,8,27,1);
+ highrise(towerX+23,11,35,0);highrise(towerX+39,13,44,1);highrise(towerX+56,10,32,0);
+ for(let x=0;x<W;){let w=R(4,14),h=R(4,13);block(x,base-h,w,h,true);x+=w+R(0,4)}
+ // Guangzhou tower's curved lattice and spire
+ const tx=towerX,ink='#172950';
+ rect(tx-1,6,2,23,ink);rect(tx,2,1,19,'#28345b');rect(tx,2,1,1,'#ff9c73');rect(tx-2,17,4,8,'#2b3562');
+ for(let y=21;y<base;y++){
+   let radius=Math.floor(2.6+Math.pow((y-42)/16,2));
+   rect(tx-radius,y,2*radius+1,1,'#293866');rect(tx-radius,y,1,1,'#ffc697');
+   rect(tx+radius,y,1,1,'#101f4b');if(y%4===0)rect(tx-radius+1,y,radius*2-1,1,'#a878a1');
+   rect(tx+Math.round(radius*Math.sin(y/6)),y,1,1,'#f49596');rect(tx-Math.round(radius*Math.cos(y/8)),y,1,1,'#8acbde');
+ }
+ rect(tx-5,22,11,2,'#222e54');rect(tx-5,21,10,1,'#ffcca1');rect(tx-6,26,13,2,'#28325c');
+ rect(tx-5,27,10,1,'#ffb27d');rect(tx-3,19,7,1,ink);
+ // River, reflected sun and traffic
+ grad(82,120,night?['#27386b','#101e3b']:['#b4789d','#465589','#1e3451']);
+ for(let i=0;i<W*1.2;i++){let y=R(82,119),x=R(0,W);rect(x,y,R(2,12),1,R(0,2)?'#142c6275':'#faac9170')}
+ for(let i=0;i<96;i++){let y=R(82,114),r=(y-82)*.7;rect(x0+R(-8-r,8+r),y,R(2,11),1,night?'#81a8c5':'#ffc381')}
+ const bx=x0-Math.round(42*k);
+ function bridge(){
+  for(let s of [-1,1]){
+   let p=bx+s*38;
+   for(let j=-28;j<=28;j+=5)line(p,63,p+j,87,'#2a345e');
+   line(p,63,p-2,92,ink,2);line(p+1,63,p+3,92,'#30345b',2);rect(p,62,2,1,'#ffe1a5')
+  }
+  rect(0,87,W,3,ink);rect(0,86,W,1,'#a36c89');for(let i=0;i<W;i+=6)rect(i,87,1,1,'#ffbf74');
+  for(let i=0;i<W;i+=25)rect(i,89,3,5,ink)
+ }
+ bridge();
+ const fore='#0d1c36';
+ // Power lines and steel transmission towers
+ function pylon(x,b,h){
+   const col=h>70?'#10213c':'#202f58',top=b-h,w=Math.round(h*.125);
+   for(let a of [-1,1]){
+    line(x+a*w,b,x+a*2,top+Math.round(.34*h),col,2);line(x+a*2,top+Math.round(.34*h),x,top,col,2);
+    for(let i=0;i<6;i++){
+      const y0=b-i*h*.11,y1=y0-h*.11,d0=w-i*(w-2)/6,d1=d0-(w-2)/6;
+      line(x+a*d0,y0,x-a*d1,y1,col);line(x+a*d0,y0,x,y0,col)
+    }
+   }
+   for(let j=0;j<3;j++){
+    let wide=Math.round(w*(1.01+j*.25)),y=top+Math.floor(h*(.09+.13*j));
+    rect(x-wide,y,wide*2+1,2,col);
+    for(let a of [-1,1]){
+     line(x,y-6,x+a*wide,y,col);line(x+a*3,y+4,x+a*wide,y,col);rect(x+a*wide,y+1,1,4,col);
+     rect(x+a*wide-1,y+3,3,1,'#293157')
+    }
+   }
+   rect(x,top-1,2,1,'#ff8767')
+ }
+ const px=x0+Math.round(space*.695),px2=px-Math.round(Math.min(109,space*.297)),py=11;
+ for(let off of [0,12,24]){
+   for(let x=px2;x<W;x++){
+    const t=(x-px2)/(px-px2);
+    let y=x<px?(56+off*.55)*(1-t)+(py+11+off)*t+4*t*(1-t)*14:py+11+off+Math.sin((x-px)/64)*14-(x-px)*.18;
+    rect(x,y,1,1,'#142344')
+   }
+ }
+ pylon(px2,98,47);pylon(px,107,96);
+ let leftX=x0-Math.round(171*k);
+ pylon(leftX,108,83);
+ for(let o of [0,11,23])for(let i=0;i<leftX;i++)rect(leftX-i,35+o+Math.sin(i/54)*13-i/6,1,1,ink);
+ // Foreground banks
+ for(let x=0;x<W;x++){
+   let h=Math.round(6+3*Math.sin(x/14)+3*Math.sin(x/25)+Math.min(25,Math.abs(x-x0)*.12)+R(0,4));
+   rect(x,H-h,1,h,'#183351');rect(x,H-h+3,1,h,fore)
+ }
+ // Panel arrays, sunlit edges, inverter cabinets and gates
+ function solar(x,y,w){
+   for(let j=0;j<11;j++){
+    let t=x-Math.floor(j*.7);rect(t,y+j,w,1,'#0b1a36');rect(t+1,y+j,w-2,1,j%5===0?'#6587b4':'#244a89');
+    for(let m=1;m<w;m+=5)rect(t+m,y+j,1,1,m%10===1?'#7598c1':'#4769a0')
+   }
+   line(x-7,y+11,x+w-7,y+11,'#0a142b',2)
+ }
+ const sx=px-45;
+ rect(sx-5,106,W-sx+5,12,'#213653');
+ function battery(x,y,w,h){
+   rect(x-1,y-1,w+3,h+3,'#101e36');rect(x,y,w,h,'#8fa6b9');
+   rect(x,y,w,2,'#fee7bd');rect(x,y+2,w,2,'#4c6380');rect(x,y+4,w,1,'#f6a679');
+   rect(x+w-11,y+2,11,h-2,'#3d5874');
+   for(let i=2;i<w-12;i+=6){rect(x+i,y+6,5,h-8,'#65859f');rect(x+i,y+6,1,h-8,'#b5c0c6');rect(x+i+2,y+8,2,1,'#2b4761');rect(x+i+2,y+10,2,1,'#31475b')}
+   rect(x+w-10,y+7,8,h-10,'#192e46');
+   for(let j=9;j<h-4;j+=2)rect(x+w-9,y+j,6,1,'#445e7e');
+   rect(x+w-8,y+5,4,1,'#58ffce');rect(x,y+h-2,w,2,'#112842');
+   rect(x+3,y-3,10,2,'#1a2949');rect(x+2,y-4,12,1,'#c7b9a5')
+ }
+ battery(sx,85,40,22);battery(sx+44,81,52,26);battery(sx+101,88,36,19);
+ solar(sx-46,99,45);solar(sx-88,106,44);solar(sx-20,111,40);solar(sx+22,111,40);solar(sx+65,111,40);
+ for(let x=sx-14;x<W;x+=7)rect(x,102,1,15,fore);
+ rect(sx-14,103,W-sx+14,1,fore);rect(sx-14,106,W-sx+14,1,fore);
+ for(let i=0;i<12;i++) {let x=R(0,W);if(Math.abs(x-x0)>130)solar(x,110,35)}
+ for(let j=0;j<4;j++){let p=x0-29+j*6,q=R(17,23);line(p-2,q-1,p,q+1,ink);line(p,q+1,p+2,q-1,ink)}
+ if(night)rect(0,0,W,H,'#10193742');
+ const shade=g.createLinearGradient(0,0,W,0);
+ shade.addColorStop(0,'#081426ed');shade.addColorStop(.17,'#081426cc');shade.addColorStop(compact?.42:.32,'#08142684');shade.addColorStop(compact?.65:.485,'#08142600');rect(0,0,W,H,shade);
+ const ground=g.createLinearGradient(0,H-20,0,H);ground.addColorStop(0,'#07142700');ground.addColorStop(1,'#07142789');rect(0,H-20,W,20,ground);
+ const still=g.getImageData(0,0,W,H);
+ drawStation.tick=()=>{
+   g.putImageData(still,0,0);let t=Date.now()/1000;
+   if(Math.floor(t*1.25)%2){rect(px,10,2,1,'#ff6b5f');rect(tx,2,1,1,'#ff5e5e');rect(sx+88,86,4,1,'#b1ffe0')}
+   for(let j=0;j<12;j++){let a=(j*76+t*(j%2?10:-8))%W;if(a<0)a+=W;if(a>W*.38&&a<px2-2)rect(a,86,j%2?2:1,1,j%2?'#ffeaa5':'#ff7566')}
+   for(let j=0;j<8;j++){let a=(Math.floor(t*4)+j*7)%19;rect(x0-11+a,91+j*2,4,1,night?'#80a4d9':'#ffdf93')}
+ };
+}
+setInterval(()=>{if(!document.hidden&&drawStation.tick&&!matchMedia('(prefers-reduced-motion: reduce)').matches)drawStation.tick()},160);
+
+</script>
+<script>
+function traderAvatar() {
+  const colors = {".":"D5F2F6",":":"BFE6F0","+":"A4D4EA","*":"F7FEFF","k":"131E38","h":"223150","j":"334970","i":"577199","y":"FFD444","g":"EA8D25","l":"FFF3A3","s":"FFE1BC","t":"F6B68F","r":"F08978","m":"993C4C","b":"2975CA","d":"224F96","v":"72C7F8","a":"C2DDF1"};
+  const pixels = [
+    '................................',
+    '.....*......kkkkkkkk............',
+    '*.........kkllllllllkk..........',
+    '........kkyyyyyyyyyyyykk....*...',
+    '.......khyyykhjjhjjkyyyhk..***..',
+    ':::*..khyykjjjjjjhjjjkyyhk..*:::',
+    '::***khyykjiiijjjjiiijkyyhk.::::',
+    ':::*.kyykiiijhhhhjjjjiikyyk:::::',
+    '::::khykjjjjhhhkhhjjjjjjkyhk::::',
+    '::::kyykjjhhhhttkhhhhhjjkyyk::::',
+    '::::kykhjhhhhtsstkhhhhhjhkyk::*:',
+    '::::kykhjhkktsssstkkhkhjhkyk::::',
+    '::::kkkkhkttssssssttktkhkkkk::::',
+    ':::kllgkhtshhsssssshhsthkgllk:::',
+    '::klyyykkksssssssssssskkkyyylk::',
+    '++kllyykkskkksssssskkkskkyyllk++',
+    '++kylgykkss*kssssssk*sskkyglyk++',
+    '++kyyggktssjksssssskjsstkggyyk++',
+    '+++kgggktssiksssssskisstkgggk+++',
+    '++++kkkktrrrssssssssrrrtkkkk++++',
+    '+++++kjjktssssmssmsssstkkjk++*++',
+    '+++++khhhktssssmmsskikkkhhk+***+',
+    '++++kkhhhhktssssssskkkkhhhkk+*++',
+    '++*++kkhhhhkktsssstkkhhhhkk+++++',
+    '+***++kkkhhhkkkkkkkkhhhkkk++++++',
+    '++*++++kkkkkkttttttkkkkkk+++++++',
+    '++++++++kkba*tttttt*abkk++*+++++',
+    '++++++kkvvk***tttt***kvvkk++++++',
+    '+++++kvvvbkk***dd***kkbvvvk+++++',
+    '++++kvvbbbkk**bbbb**kkbbbvvk++++',
+    '++++kbbbdbbkkaaddaakkbbdbbbk++++',
+    '++++kbbbdbbkkaaddaakkbbdbbbk++++'
+  ];
+  const paths = {};
+  pixels.forEach((row, y) => {
+    for (let x = 0, end; x < row.length; x = end) {
+      const key = row[x];
+      end = x + 1;
+      while (row[end] === key) end++;
+      paths[key] = (paths[key] || '') + 'M' + x + ' ' + y + 'h' + (end - x) + 'v1H' + x + 'z';
+    }
+  });
+  return '<svg xmlns="http://www.w3.org/2000/svg" width="52" height="52" viewBox="0 0 32 32" shape-rendering="crispEdges" role="img" aria-label="戴黄色耳机的交易员">' +
+    Object.entries(paths).map(([key,d]) => '<path fill="#' + colors[key] + '" d="' + d + '"/>').join('') + '</svg>';
+}
+
+</script>
+<script>
+'use strict';
+const fmtQ=x=>x<0?`(−${n(-x)})`:n(x);
+const signCash=x=>(x>0?'+':'')+money(x);
+const contractAt=i=>Trading.signedContract(d,i);
+const contractCount=()=>d.contract?.filter(c=>c?.q).length||0;
+const userPx=i=>s.forecast?.[i]??d.f[i];
+const myCurve=()=>d.f.map((_,i)=>userPx(i));
+const canSeeReal=i=>s.phase===3||(s.phase===2&&s.progress>=i);
+const stageName={f:'开局预测',da:'日前出清',rt:'实时运行'};
+const available=i=>canSeeReal(i)?'rt':s.phase?'da':'f';
+const gridIcon=(size=19)=>`<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 5 22m7-20 7 20M7 8h10M4 13h16M7 20l9-7M17 20l-9-7M9 8l6 5m-6 0 6-5"/></svg>`;
+function quickIntel(){
+ const count=contractCount();
+ const headline=s.phase===0?d.news:s.phase===1?d.after:(s.progress>=0&&result.rows[s.progress]?.event?`${times[s.progress]} ${result.rows[s.progress].event}。`:'')+d.after;
+ $('intel').innerHTML=`<div class="wrap briefing">${btn('news',`${ic('signal',18)}本关情报`,'intelTitle')}<button class="ticker" data-do="news" title="${headline}">${headline}</button><div class="quick">${count?btn('contracts','合约 '+count+' 段','gold'):''}${d.regional?btn('network',gridIcon()+'西电东送','teal'):''}${btn(s.phase?'forecastRead':'forecast',ic('chart',17)+(s.phase===3?'预测评价':s.phase?'预测档案':s.forecast?'我的预测':'填写预测'),'editPx')}</div></div>`;
+}
+function positionTable(){
+ const grid=d.f.map((v,i)=>forecastGrid(d,i));
+ return `<div class="twrap"><table><thead><tr><th>时段</th><th>用电负荷</th><th>光伏</th><th>风电</th><th>净负荷</th>${d.regional?'<th>西电受入</th><th>本地剩余需求</th>':''}</tr></thead><tbody>${grid.map((h,i)=>`<tr><td>${times[i]}</td><td>${n(h.load)}</td><td>${n(d.sun[i])}</td><td>${n(d.wind[i])}</td><td>${n(h.net)}</td>${d.regional?`<td>${n(h.flow)}</td><td>${n(h.residual)}</td>`:''}</tr>`).join('')}</tbody></table></div>`;
+}
+function chooseInfo(){
+ let notices=[];
+ const line=(name,msg,kind='')=>`<div class="intelLine ${kind}"><b>${name}</b><div>${msg}</div></div>`;
+ notices.push(line('开局情报',d.news,'new'));
+ if(s.phase>0)notices.push(line('出清公告',`共申报 ${m.count} 笔，${result.filled} 笔有中标电量。${d.after}`,'new'));
+ else notices.push(line('运行通知','提交申报后公布，本页会保留开局情报。'));
+ if(s.phase>=2){
+   if(d.limitOut&&result.rows[6].win>d.limitOut)notices.push(line('值班决定',s.backup?`已租用备用冷却，租金 ${money(result.fee)}，18 时解除高温限制。`:`保留原设备，18 时放电上限为 ${d.limitOut} 兆瓦时。`));
+   let r=result.rows.filter(r=>canSeeReal(r.i)&&r.event);
+   notices.push(line('执行记录',r.length?r.map(r=>`${times[r.i]}　${r.event}，中标 ${pm(r.win)}，实际 ${pm(r.act)} 兆瓦时。`).join('<br>'):'截至当前，调度执行量与中标量一致。'));
+ }
+ modal(`本关情报 · ${d.name}`,`<div class="between"><span class="flag">${d.label} · ${d.weather}</span><strong class="gold">目标 ${money(d.target)}</strong></div>
+ <div class="intelLog">${notices.join('')}</div>
+ <div class="miniActions">${contractCount()?btn('contracts','查看中长期合约','btn slim'):''}${d.regional?btn('network','查看通道与节点','btn slim'):''}${btn(s.phase?'forecastRead':'forecast',s.phase?'核对预测':'填写预测','btn slim')}</div>
+ <h3>开局供需预测</h3>${positionTable()}<div class="note">单位为吉瓦。净负荷＝用电负荷 − 光伏 − 风电。${d.regional?'本地剩余需求＝净负荷 − 预计西电受入，仍需由本地其他电源承担。':''}</div>
+ <div class="box">储能站可用容量 30 兆瓦时，充电效率 90%，每段最多充放 30 兆瓦时。放电磨损费为 20 元/兆瓦时。</div>`,true,'intel');
+}
+function contracts(){
+ modal('本关中长期合约',`<p>这些合约在值班前已经签订，锁定部分电量的价格。电站仍要按可用电量提交日前计划。合约本身不会给电池充电。</p>
+ <div class="twrap"><table><thead><tr><th>起始时刻</th><th>合约量</th><th>合约价</th><th>合约电费</th><th>日前差量</th></tr></thead><tbody>
+ ${result.rows.filter(r=>r.cq).map(r=>`<tr><td>${times[r.i]}</td><td class="${r.cq<0?'teal':'gold'}">${r.cq<0?'买':'卖'} ${n(Math.abs(r.cq))}</td><td>${n(r.cp)}</td><td>${money(r.long)}</td><td>${s.phase?pm(r.dayQty):'待出清'}</td></tr>`).join('')}</tbody></table></div>
+ <div class="note">电量按兆瓦时计，价格按元/兆瓦时计。卖电记正，买电记负。未列出的时段合约量为零。</div>
+ <div class="box">例如约定卖出 10 兆瓦时，日前中标卖出 27 兆瓦时。前 10 兆瓦时按合约价结算，另外 17 兆瓦时按日前价结算。若完全没有中标，日前差量为 −10，相当于按日前价买回 10 兆瓦时。</div>
+ <div class="actions">${btn('news','本关情报','btn')}${btn('close','返回交易台','btn primary')}</div>`,false,'contracts');
+}
+function threeParts(r,hasReal=true){
+ const formula=(title,expression,values,moneyValue,color,tag)=>`<div class="part ${color}"><div class="between"><b>${title}</b><strong>${moneyValue===null?'待执行':money(moneyValue)}</strong></div><div class="math">${expression}</div><div class="numeric">${values}</div><small>${tag}</small></div>`;
+ const first=formula('中长期合约','Q<sub>中长期</sub> × P<sub>中长期</sub>',`${fmtQ(r.cq)} × ${r.cq?n(r.cp):'0'} ＝ ${n(r.long)}`,r.long,'skyC',r.cq?'按合约价锁定这部分电量':'本段无合约，第一项为零');
+ const second=formula('日前偏差','(Q<sub>日前</sub> − Q<sub>中长期</sub>) × P<sub>日前</sub>',`(${fmtQ(r.win)} − ${fmtQ(r.cq)}) × ${n(r.price)} ＝ ${n(r.dayDiff)}`,r.dayDiff,'sunC',`日前中标量减合约量，差额 ${pm(r.dayQty)} 兆瓦时`);
+ const third=formula('实时偏差','(Q<sub>实际</sub> − Q<sub>日前</sub>) × P<sub>实时</sub>',hasReal?`(${fmtQ(r.act)} − ${fmtQ(r.win)}) × ${n(r.real)} ＝ ${n(r.rt)}`:'等待实际量与实时价',hasReal?r.rt:null,'seaC',hasReal?`实际量减日前中标量，差额 ${pm(r.delta)} 兆瓦时`:'运行后补入本项');
+ return `<div class="threeParts">${first}${second}${third}</div><div class="totalFormula"><span>${hasReal?'本段总电费':'前两项合计'}</span><b>${fmtQ(r.long)} ＋ ${fmtQ(r.dayDiff)} ${hasReal?'＋ '+fmtQ(r.rt):''} ＝ ${n(hasReal?r.gross:r.da)} 元</b></div>`;
+}
+function gapExplanation(r){
+ if(!r.delta&&!r.gap)return `实测量与日前中标量相同，均为 ${n(r.act)} 兆瓦时。实时电价与日前电价也相同，实时偏差电费为 0 元。`;
+ if(!r.delta)return `实际与日前均为 ${n(r.act)} 兆瓦时，偏差电量为 0。即使实时价${r.gap?'比日前价'+(r.gap>0?'高':'低')+' '+n(Math.abs(r.gap))+' 元':'与日前价相同'}，第三项仍是 0 元。`;
+ const movement=r.win<0?(r.delta>0?'少买':'多买'):(r.delta>0?'多卖':'少卖');
+ return `实际${movement} ${n(Math.abs(r.delta))} 兆瓦时，按实时价 ${n(r.real)} 元/兆瓦时${!r.rt?'结算，电费为零':r.rt>0?'计入 '+money(r.rt):'扣回 '+money(-r.rt)}。`;
+}
+function gapLabels(r){
+ return `<div class="gapPair"><div>实时价 − 日前价<strong>${pm(r.gap)} <small>元/兆瓦时</small></strong></div><div>实际量 − 中标量<strong class="teal">${pm(r.delta)} <small>兆瓦时</small></strong></div></div>`;
+}
+function mathPanel(){
+ const r=result.rows[s.i],ready=canSeeReal(s.i);
+ return `<section class="panel records statement"><div class="panelhead"><h2>${ic('calc',21,'var(--teal)')}${period(s.i)}　${ready?'三项电费':'合约与日前电费'}</h2>${ready?btn('detail','调整电量试算','btn slim'):btn('profit','公式说明','ghost')}</div>
+ ${ready?gapLabels(r):''}${threeParts(r,ready)}
+ ${ready?`<div class="equationEnd"><span>本段净收益 ＝ 总电费 − 放电磨损</span><b>${n(r.gross)} − ${n(r.cost)} ＝ ${n(r.cash)} 元</b></div><div class="note">${gapExplanation(r)}${result.fee?' 备用冷却费在日终单独扣除。':''}</div>`:'<div class="note">日前中标量已确定。实际执行量和实时结算价将在该时段运行后公布。</div>'}
+ <div class="meta">Q 表示电量（兆瓦时），P 表示价格（元/兆瓦时）。充电量记负，放电量记正。</div></section>`;
+}
+let testRow;
+function detail(i,example=false){
+ if(!example&&!canSeeReal(i))return;
+ const r=example?{i:6,win:27,price:835,act:27,real:975,start:27,example:true,...Trading.settlement(0,0,27,835,27,975)}:result.rows[i];
+ testRow=r;
+ const lower=r.win<0?-Math.min(RATE,Math.floor((CAP-r.start)/EFF*100+.00001)/100):0;
+ const upper=r.win>=0?Math.min(RATE,r.start):0;
+ const sample=r.win>0?round(r.win>15?15:r.win*.6):r.win<0?round(r.win*.6):0;
+ modal(period(i)+(example?'　晚峰示例':'　电费试算'),`<div class="between"><span class="flag">原本段净收益 ${money(r.cash)}</span>${btn('restoreSim','还原账单','ghost')}</div>
+ ${example?'<div class="box">日前中标 27 兆瓦时，日前价 835 元。先调实时价，观察满额执行时电费是否变化。再把放电量调整为 15，看看结果。</div>':''}
+ <div class="knobs"><div class="knob"><label for="simQ">实际${r.win<0?'充':'放'}电量　<b id="showQ" class="teal"></b></label>
+ <input type="range" min="${lower}" max="${upper}" step=".01" value="${r.act}" aria-label="试算实际电量" class="range" id="simQ" style="--accent:var(--teal)" ${lower===upper?'disabled':''}>
+ <div class="between"><span class="meta">${n(lower)} 至 ${n(upper)} 兆瓦时</span>${sample&&sample!==r.act?btn('tryQ',`试试 ${pm(sample)} 兆瓦时`,'ghost',`data-id="${Math.max(lower,Math.min(upper,sample))}"`):''}</div></div>
+ <div class="knob"><label for="simP">实时电价　<b id="showP" class="gold"></b></label>
+ <input type="range" min="0" max="1000" step="1" value="${r.real}" aria-label="试算实时电价" class="range" id="simP" style="--accent:var(--gold)">
+ <div class="between"><span class="meta">0 至 1,000 元/兆瓦时</span>${btn('samePx','与日前同价','ghost')}</div></div></div>
+ ${example?`<label class="align small"><input id="demoContract" type="checkbox">加入中长期售电合约，10 兆瓦时，每兆瓦时 600 元</label>`:''}
+ <div id="simBody" aria-live="polite"></div>
+ <div class="note">只试算当前时段，保留日前中标量和日前价。按段初电量和额定功率限制试算，暂时放宽设备降额。后续库存、备用费用及本局成绩保持原值。</div>${example?`<div class="actions">${btn('profit','返回结算手册','btn')}${btn('close','返回交易台','btn primary')}</div>`:''}`,true,'sim');
+ if(example)$('demoContract').checked=false;
+ updateSim();
+}
+function updateSim(q){
+ if(q!==undefined)$('simQ').value=q;
+ const el=$('simQ'),act=round(+el.value),real=+$('simP').value,contract=testRow.example&&$('demoContract').checked;
+ const r={...testRow,act,real,...Trading.settlement(contract?10:testRow.cq,contract?600:testRow.cp,testRow.win,testRow.price,act,real)};
+ el.style.setProperty('--pct',((act-el.min)/Math.max(.01,el.max-el.min)*100)+'%');
+ $('simP').style.setProperty('--pct',real/10+'%');
+ $('showQ').textContent=`${pm(act)} 兆瓦时`;
+ $('showP').textContent=`${n(real)} 元/兆瓦时`;
+ $('simBody').innerHTML=`${gapLabels(r)}<div class="note" style="margin-top:10px">${gapExplanation(r)}</div>${threeParts(r)}
+ <div class="box">${row('总电费 − 磨损费',`${n(r.gross)} − ${n(r.cost)} ＝ ${n(r.cash)} 元`)}
+ ${row('相对原账单的变化',signCash(round(r.cash-testRow.cash)),cls(r.cash-testRow.cash))}${row('段初与段末可用电量',`${n(r.start)} / ${n(round(r.start-(act<0?act*EFF:act)))} 兆瓦时`)}</div>`;
+}
+let gridIndex=0,gridPhase='f',lastExperiment=null;
+function cable(h){
+ return `<div class="gridview ${h.blocked?'congested':''}">
+   <div class="nodeWest"><div>西部送端</div><strong>${n(h.westPrice)}</strong><small>${h.westUnit}</small></div>
+   <div class="cable"><b>${n(h.flow)} / ${n(h.cap)} 吉瓦</b><div class="wire"><i style="width:${Math.min(100,h.flow/Math.max(h.cap,1)*100)}%"></i></div><span>${h.status}</span></div>
+   <div class="nodeEast"><div>广东受端</div><strong>${n(h.eastPrice)}</strong><small>${h.eastUnit}</small></div>
+ </div>`;
+}
+function gridPanel(){
+ const stage=available(s.i),z=Regions.grid(d,s.i,stage);
+ return `<section class="panel records"><div class="panelhead"><h2>${gridIcon(21)}西电东送 · ${times[s.i]} ${stageName[stage]}</h2>${btn('network','模拟通道变化','btn slim')}</div>
+ ${cable(z)}
+ <div class="between"><div class="note">广东节点价 − 西部节点价 ＝ <b class="gold">${pm(z.spread)} 元/兆瓦时</b>。${z.blocked?'通道送满了，更多低价电暂时送不过来。':z.spread<0?'模型只允许由西向东输电，此时送电没有价格优势。':'两地在这一段没有形成价差。'}</div><span class="flag">按广东价结算</span></div></section>`;
+}
+function network(i=s.i,stage=available(i)){
+ if(!d.regional)return;
+ gridIndex=i;
+ gridPhase=stage==='rt'&&!canSeeReal(i)?available(i):stage==='da'&&!s.phase?'f':stage;
+ const h=Regions.grid(d,i,gridPhase);
+ const knob=(label,k,val,max)=>`<label class="knob"><div class="between"><span>${label}</span><b class="teal" id="${k}Value">${val} 吉瓦</b></div><input class="range" style="--accent:var(--teal);--pct:${val/max*100}%" id="${k}" type="range" min="0" max="${max}" step="1" aria-label="${label}" value="${val}"></label>`;
+ modal('西电东送 · 两地电价实验',`<div class="between"><b>${period(i)}</b><div class="switch">${Object.entries(stageName).map(([k,label])=>btn('setStage',label,k===gridPhase?'on':'',`data-stage="${k}" ${k==='rt'&&!canSeeReal(i)||k==='da'&&!s.phase?'disabled':''}`)).join('')}</div></div>
+ <div class="timeTabs">${d.f.map((p,j)=>btn('netTime',times[j].slice(0,2)+' 时',j===i?'on':'',`data-id="${j}"`)).join('')}</div>
+ <div class="note">站在广东看市场。试着增加西部水电，再提高输电上限。两地价格单位为元/兆瓦时。</div>
+ <div id="gridLive"></div>
+ <div class="knobs">${knob('通道输电上限','netCap',h.cap,60)}${knob('西部可供水电','water',h.hydro,100)}</div>
+ <div class="miniActions">${btn('netReset','还原本段','btn slim')}${btn('netNarrow','通道收紧','btn slim')}${btn('netWide','通道放宽','btn slim')}${!s.phase?btn('useNode','将广东试算价填入预测','btn slim primary'):''}</div>
+ <div class="note" style="margin-top:12px">试算不会影响出清价和调度指令。${!s.phase?'填入预测后沿用已加入计划的报价，未申报的时段会使用新预测建议限价。':''}</div>
+ <details><summary>查看两节点模型和计算假设</summary>
+ <p>西部电源先满足本地负荷，广东扣除风光出力和 25 吉瓦基础供给。系统在两地之间寻找边际成本相等的送电量，再考虑单向通道上限。若两地均为零价，优先满足广东超出基础供给的需求。</p><p>西部价＝14 ×（西部负荷＋送电量−可供水电）。广东价＝12 ×（广东净负荷−受入量−25）。两地价格都限定在 0 至 1,000 元之间。计算采用未取整功率，展示功率保留一位小数，电价取整数。</p><p>这是虚构的两节点报价曲线，省略网损、其他联络线和多机组约束。两地价差用于理解阻塞，本站只能在广东节点交易。</p></details>`,true,'net');
+ redrawNetwork();
+}
+function redrawNetwork(){
+ const v=k=>Number($(k).value);
+ const orig=Regions.grid(d,gridIndex,gridPhase),z=Regions.grid(d,gridIndex,gridPhase,{cap:v('netCap'),hydro:v('water')});
+ lastExperiment=z;
+ for(const k of ['netCap','water']){
+   $(k+'Value').textContent=n(v(k))+' 吉瓦';
+   $(k).style.setProperty('--pct',v(k)/Number($(k).max)*100+'%');
+ }
+ const diff=z.eastPrice-orig.eastPrice;
+ const sentence=z.blocked?`若通道容量充足，经济送电需求约 ${n(z.desired)} 吉瓦。现在只能送 ${n(z.flow)} 吉瓦，广东还需本地电源补足。继续增加西部水电，广东价也可能保持原位。`:z.spread<0?'送端价格更高，模型禁止反向送电。即使通道放宽，广东也没有从西部买入的价格优势。':'通道能容纳当前经济送电需求，两地边际价一致。此时再提高通道上限，广东价不会继续下降。';
+ $('gridLive').innerHTML=`${cable(z)}<div class="netReadout">
+  <div>${row('西部自身负荷',n(z.westLoad)+' 吉瓦')}${row('西电送入广东',n(z.flow)+' 吉瓦')}</div>
+  <div>${row('广东净负荷',`${z.load} − ${z.sun} − ${z.wind} ＝ ${n(z.net)} 吉瓦`)}${row('广东本地剩余需求',n(z.residual)+' 吉瓦')}</div>
+  </div><div class="box"><div class="between"><span>两地价差 <b class="gold">${pm(z.spread)}</b></span><span>广东价较原场景 <b class="teal">${pm(diff)}</b> 元/兆瓦时</span></div><div class="note" style="margin-top:6px">${sentence}</div></div>`;
+}
+function forecastEditor(){
+ const locked=s.phase>0;
+ if(s.phase===3){showReview();return}
+ const h=d.f.map((v,i)=>forecastGrid(d,i));
+ const priceFields=d.f.map((p,i)=>`<tr><td>${times[i]}</td><td>${n(h[i].net)}</td>${d.regional?`<td>${n(h[i].flow)}</td>`:''}<td class="muted">${p}</td>
+ <td>${locked?`<b class="teal">${userPx(i)}</b>`:`<input type="number" inputmode="numeric" min="0" max="1000" step="1" id="forecast${i}" aria-label="${times[i]} 日前预测价" value="${userPx(i)}">`}</td><td id="pxGap${i}" class="gold">${locked?d.da[i]:pm(userPx(i)-p)}</td></tr>`).join('');
+ modal(locked?'预测档案 · 已锁定':'预测员值班表',`<p>${locked?'查看提交时的预测和日前出清价。日终会给出逐段评价和排程对比。':'预测本站的日前出清价。按开局情报选择需要修正的时段，其余沿用系统预测。提交申报时，预测一起锁定。'}</p>
+ <div class="note" style="margin-top:8px">${d.news}</div><div class="twrap pxInputs"><table><thead><tr><th>时间</th><th>净负荷</th>${d.regional?'<th>西电受入</th>':''}<th>系统预测</th><th>本次预测</th><th>${locked?'日前价':'调整量'}</th></tr></thead><tbody>${priceFields}</tbody></table></div>
+ <div class="meta">功率按吉瓦计，价格按元/兆瓦时计。${locked?'':'整数范围 0 至 1,000。系统预测会保留作对照。'}</div>
+ ${locked?'':`<div class="box">预测影响电价曲线、预计净收益和新订单的默认报价。已经加入计划的申报限价保持原值。实际成交由出清决定。</div><div id="pxWarn" class="note" role="status"></div>`}
+ <div class="actions">${locked?btn('close','返回交易台','btn primary'):btn('basePx','恢复系统预测','btn')+btn('savePx','采用这组预测','btn primary')}</div>`,true,'forecast');
+}
+function priceEdits(){
+ let vals=d.f.map((v,i)=>$('forecast'+i).valueAsNumber),bad=false;
+ vals.forEach((p,i)=>{
+   let ok=Number.isInteger(p)&&p>=0&&p<=1000;
+   $('pxGap'+i).textContent=ok?pm(p-d.f[i]):'请检查';bad||=!ok;
+ });
+ $('pxWarn').textContent=bad?'价格须为 0 至 1,000 之间的整数。':`已调整 ${vals.filter((p,i)=>p!==d.f[i]).length} 段。`;
+ return bad?null:vals;
+}
+function saveForecast(prices){
+ if(!prices||s.phase)return;
+ s.forecast=prices.some((v,i)=>v!==d.f[i])?prices:null;
+ closeBox();tab='price';render();toast(s.forecast?'预测已更新，已加入的报价保持原值':'已采用系统预测');
+}
+let reportTab='account',assessment=null,assessmentKey='';
+function getAnalysis(){
+ const k=JSON.stringify([s.l,s.seed,myCurve(),s.orders,s.backup]);
+ if(assessmentKey!==k){assessment=Analyst.assess(d,myCurve(),s.orders,result);assessmentKey=k}
+ return assessment;
+}
+function showReview(){
+ if(s.phase!==3)return;
+ reportTab='evaluation';displayExtra();
+ $('reports').scrollIntoView({block:'start'});
+}
+function showForecast(){
+ const a=getAnalysis(),b=a.planBridge,v=a.reference;
+ const label=q=>q<0?'充 '+n(-q):q>0?'放 '+n(q):'待机';
+ const hours=arr=>arr.map(i=>times[i]).join('、');
+ const metric=(title,score,sub)=>`<div class="metric"><span>${title}</span><strong>${score}</strong><small>${sub}</small></div>`;
+ const peakMessage=(t,actual)=>`${hours(t)}，实际 ${hours(actual)}`;
+ const worst=Math.max(...a.rows.map(r=>r.absError),1);
+ return `<div class="panelhead"><h2>${ic('chart',21,'var(--teal)')}预测员评价</h2><span class="flag">${a.changed?'自主调整 '+a.changed+' 段':'采用系统基准'}</span></div>
+ <p class="copy" style="margin:10px 0">${a.verdict} 评价对象为八个时段的日前出清价。${s.prev!=null?'本局为同一行情复玩，评分仅供练习。':''}</p>
+ <div class="metrics">
+ ${metric('平均绝对误差',n(a.mae),`系统基准 ${n(a.baseMae)} 元/兆瓦时`)}
+ ${metric('平均有向误差',pm(a.bias),`高估 ${a.high} 段，低估 ${a.low} 段`)}
+ ${metric('峰谷时段命中',`${+a.peakHit+ +a.valleyHit} / 2`,`峰值${a.peakHit?'命中':'错过'}，谷值${a.valleyHit?'命中':'错过'}`)}
+ ${metric('最大绝对误差',n(a.rows[a.worst].absError),`${times[a.worst]} 时段 · 元/兆瓦时`)}
+ </div>
+ <div class="feedback">${a.tips.map((tip,i)=>`<div><b>${['价格判断','时段选择','交易执行'][i]}</b><span>${tip}</span></div>`).join('')}</div>
+ <h3>逐段预测误差</h3><div class="note">误差＝预测价 − 日前价。正数表示高估，负数表示低估。价差对计划的影响＝（申报量 − 合约量）×（日前价 − 预测价）。</div>
+ <div class="twrap"><table><thead><tr><th>时段</th><th>系统基准</th><th>本次预测</th><th>日前价</th><th>误差</th><th>价差对计划的影响</th></tr></thead><tbody>${a.rows.map(r=>`<tr><td>${times[r.i]}</td><td>${n(r.base)}</td><td>${n(r.forecast)}</td><td>${n(r.actual)}</td><td><div class="errbar"><i style="width:${r.absError/worst*100}%;background:${r.error>0?'var(--gold)':'var(--blue)'}"></i><span>${pm(r.error)}</span></div></td><td class="${cls(r.hedgedImpact)}">${signCash(r.hedgedImpact)}</td></tr>`).join('')}</tbody></table></div>
+ <div class="note">峰值预测 ${peakMessage(a.peaks,a.actualPeaks)}。谷值预测 ${peakMessage(a.valleys,a.actualValleys)}。并列极值要求时段完全匹配。均方根误差为 ${n(a.rmse)} 元/兆瓦时。</div>
+ <div class="reportGrid"><div><h3>预期和实收为何不同</h3>
+ <div class="box bridge">${row('申报时预计净收益',money(b.plan))}
+ ${[['日前价变化',b.price],['成交量变化（含对应磨损）',b.fill],['实时偏差电费',b.execution],['执行量变化带来的磨损差',b.wear],['备用冷却费',b.backup]].map(([k,x])=>row(k,signCash(x),cls(x))).join('')}
+ <div class="line">${row('实际净收益',money(b.net),cls(b.net))}</div></div>
+ <div class="note">本栏使用你的申报计划，含中长期合约。逐项替换为真实出清和执行结果，同一笔损益只计一次。</div></div>
+ <div><h3>预测能否选对交易时段</h3>
+ <div class="box bridge">${row('基准预测排程的实收',money(v.baseRealized))}${row('本次预测排程的实收',money(v.realized))}${row('本次相对基准',signCash(v.gain),cls(v.gain))}${row('事后最优排程的收益',money(v.optimal))}<div class="line">${row('与事后最优的差距',money(v.gap),'gold')}</div></div>
+ <div class="note">同一套自动排程分别使用系统预测、本次预测和已知的日前价，统一按日前价核算。假设全量成交、期初期末电量均为零，考虑效率和磨损，剔除合约与实时调度影响。</div></div></div>
+ <details><summary>对照三组自动排程</summary><div class="twrap"><table><thead><tr><th>时段</th><th>系统基准</th><th>本次预测</th><th>事后最优</th></tr></thead><tbody>${a.rows.map(r=>`<tr><td>${times[r.i]}</td><td>${label(v.baseActions[r.i])}</td><td>${label(v.actions[r.i])}</td><td>${label(v.optimalActions[r.i])}</td></tr>`).join('')}</tbody></table></div><div class="note">表中电量单位为兆瓦时。排程逐时选择充电、放电或待机，同时满足功率、容量及 0.1 兆瓦时的申报步长约束。</div></details>`;
+}
+function ledger(){
+ const comparison=d.limitOut&&result.rows[6].win>d.limitOut?run(d,s.orders,!s.backup):null;
+ const diff=comparison?round(result.net-comparison.net):0;
+ const any=result.rows.filter(r=>r.delta!==0),priceDiff=result.rows.filter(r=>r.gap!==0);
+ const hintQty=any.length?`有 ${any.length} 段执行量与中标量不同。${any.map(r=>times[r.i]+' '+signCash(r.rt)).join('，')}。`:`共 ${priceDiff.length} 个时段的实时价与日前价不同，全部时段的实际量都等于中标量，因此实时偏差电费为 0 元。`;
+ return `<div class="panelhead"><h2>${ic('calc',20,'var(--teal)')}日终结算单</h2>${btn('profit','结算假设','ghost')}</div>
+ <div class="box">${hintQty}</div><div class="twrap"><table><thead><tr>${['时段','合约量','中标量','实测量','实时差量','日前价','实时价','合约电费','日前偏差','实时偏差','磨损费','净额'].map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${result.rows.map(r=>`<tr class="${r.delta?'hasDelta':''}"><td>${btn('detail',times[r.i],'',`data-id="${r.i}"`)}</td><td>${pm(r.cq)}</td><td>${pm(r.win)}</td><td>${pm(r.act)}</td><td class="${r.delta?'gold':''}">${pm(r.delta)}</td><td>${n(r.price)}</td><td>${n(r.real)}</td><td>${n(r.long)}</td><td>${pm(r.dayDiff)}</td><td class="${cls(r.rt)}">${pm(r.rt)}</td><td>${n(r.cost)}</td><td class="${cls(r.cash)}">${pm(r.cash)}</td></tr>`).join('')}</tbody></table></div>
+ <div class="meta">点击时段可试算。充电量记负，放电量记正，单位为兆瓦时。价格按元/兆瓦时计，费用按元计。</div>
+ <div class="reportGrid"><div class="box">${row('中长期合约电费',money(result.long))}${row('日前偏差电费',money(result.dayDiff))}${row('实时偏差电费',money(result.rt),cls(result.rt))}
+ <div class="line">${row('总电费',money(result.gross))}</div>${row('电池磨损',money(-result.wear))}${row('备用冷却',money(-result.fee))}<div class="line">${row('日净收益',money(result.net),cls(result.net))}</div></div>
+ <div><h3>当日复盘</h3><div class="copy"><p>${reviewText()}</p>${comparison?`<p>如果${s.backup?'放弃':'租用'}备用冷却，同一计划的净收益为 ${money(comparison.net)}。本次选择让净收益${diff>=0?'增加':'减少'} ${money(Math.abs(diff))}。</p>`:''}<p>申报时预计 ${money(m.net)}，实际 ${money(result.net)}。期末余电 ${n(result.actual)} 兆瓦时，未折现。</p></div>
+ <div class="miniActions">${btn('forecastRead','查看预测评价','btn slim primary')}${btn('orders','核对中标情况','btn slim')}</div></div></div>`;
+}
+function regionReport(){
+ const cell=i=>{
+  const f=Regions.grid(d,i),a=Regions.grid(d,i,'da'),t=Regions.grid(d,i,'rt');
+  return `<tr><td>${btn('network',times[i],'',`data-id="${i}"`)}</td><td>${n(f.flow)}</td><td>${n(a.flow)}</td><td>${n(t.flow)}</td><td>${n(t.cap)}</td><td>${t.westPrice}</td><td>${t.eastPrice}</td><td class="${t.blocked?'gold':''}">${pm(t.spread)}</td><td>${t.status}</td></tr>`;
+ };
+ return `<h2>${gridIcon()}通道运行对照</h2><div class="twrap"><table><thead><tr><th>时段</th><th>预测送电</th><th>日前送电</th><th>实时送电</th><th>实时限额</th><th>西部实时价</th><th>广东实时价</th><th>两地价差</th><th>状态</th></tr></thead><tbody>${d.f.map((_,i)=>cell(i)).join('')}</tbody></table></div>
+ <p class="copy">${d.lesson}</p><div class="note">点选时段可模拟通道放宽或来水变化。功率按吉瓦计，电价按元/兆瓦时计。两地价差不直接计入电站净收益。</div>`;
+}
+function displayExtra(){
+ const full=s.phase===3;
+ const report=full?`<section class="panel records" id="reports"><div class="switch reviewTabs">${[['account','日终结算'],['evaluation','预测评价'],...(d.regional?[['region','通道复盘']]:[])].map(([k,t])=>btn('report',t,reportTab===k?'on':'',`data-tab="${k}"`)).join('')}</div>${reportTab==='evaluation'?showForecast():reportTab==='region'&&d.regional?regionReport():ledger()}</section>`:'';
+ $('extended').innerHTML=(s.phase>0?mathPanel():'')+(d.regional?gridPanel():'')+report;
+}
+function newMenu(){
+ modal('选择关卡',`<div class="note">每关独立计分。盈利、达到目标、答对考题各得一颗星。复玩旧关卡可检验另一种交易计划。</div>
+ <div class="levelGrid">${days.concat([randomDay(1)]).map((z,i)=>{
+ const a=data.record[i];return btn('choose',`<span class="num">${i===days.length?'∞':String(i+1).padStart(2,'0')}</span><div class="levelCopy"><div class="between"><strong>${z.name}</strong><em>${a?medals(a.stars):i===s.l?'正在值班':z.label}</em></div><span class="small">${z.desc}</span><div class="levelBottom"><b>目标 ${money(z.target)}</b>${a?'<span>最佳 '+money(a.best)+'</span>':z.contract?.some(c=>c?.q)?'<span>含中长期合约</span>':''}</div></div>`,'level '+(i===s.l?'active':''),`data-id="${i}"`)
+ }).join('')}</div>
+ ${data.recent.length?`<details><summary>最近 ${data.recent.length} 局交易记录</summary>${data.recent.map(a=>row(a.l===days.length?'自由值班':days[a.l].name,`${a.count} 笔　${money(a.net)}　${a.stars} 星`)).join('')}</details>`:''}`,true,'menu');
+}
+function localQuiz(){
+ const r=result.rows.find(r=>r.cq&&r.delta)||result.rows.find(r=>r.cq);
+ if(d.name==='通道满载'||d.name==='丰水西来'){
+   return {q:'西部水电增加，输电通道已经满载且广东价格更高。只增加西部水电，其他条件相同，广东节点价会怎样？',options:['一定降到西部价','可能保持原位','自动上涨'],correct:1,why:'本局模型中通道已用满，广东受入量没有增加。额外水电无法继续替代广东边际机组。'};
+ }
+ if(r&&s.l===5)return {q:`${times[r.i]} 合约量 ${pm(r.cq)}，日前中标量 ${pm(r.win)}，实际量 ${pm(r.act)}。计算日前偏差电费时，哪两个量相减？`,options:['实际量减合约量','实际量减日前中标量','日前中标量减合约量'],correct:2,why:`日前差量为 ${pm(r.dayQty)} 兆瓦时，乘以日前价 ${r.price} 得 ${money(r.dayDiff)}。实际量要等到计算实时偏差时才使用。`};
+ if(s.l===6)return {q:'日前充电中标价为 0 元，若因检修少充 6 兆瓦时，实时价为 100 元，实时偏差电费是多少？',options:['增加 600 元','没有变化','扣回 600 元'],correct:0,why:'充电记负。少充 6 兆瓦时，实际量减中标量等于正 6，乘实时价得到 600 元。后续可售电量也会减少。'};
+ if(s.l===7)return {q:'若夜间风电增发，用电负荷和其他条件保持不变，净负荷怎样变化？',options:['增加','减少','保持不变'],correct:1,why:'净负荷等于用电负荷减去风光出力。夜间风电增发会减少其他机组需要承担的负荷。'};
+ if(r&&s.l>=8)return {q:'电站按全部日前中标量执行，实时电价高于日前价。实时偏差电费是多少？',options:['全部电量乘两种价格之差','合约量乘实时价','零元'],correct:2,why:'只有实际量与日前中标量的差额才按实时价计费。即使有中长期合约，这一项也为零。'};
+ return null;
+}
+function prepare(){
+ const r=result.rows[6],risk=d.limitOut&&r.win>d.limitOut;
+ const extra=risk?round(run(d,s.orders,true).rows[6].act-r.act):0;
+ modal('运行日快讯',`<p>${d.after}</p>${risk?`<div class="box">${row('晚峰中标量',n(r.win)+' 兆瓦时')}${row('预计段初余电',n(r.start)+' 兆瓦时')}${row('备用冷却可多送',n(extra)+' 兆瓦时','gold')}${row('备用冷却租金',money(d.cost))}${row('仅计本段的回本实时价',extra?n(round(d.cost/extra+WEAR))+' 元/兆瓦时':'没有额外可送电量')}</div><p style="margin-top:14px">每多送 1 兆瓦时，能避免按实时价扣回电费，同时增加 ${WEAR} 元磨损。回本价只考虑本段，若后续还有卖电计划，请同时评估余电。选择将锁定至本局结束。</p>`:
+ `<div class="box">${d.limitOut?'晚峰中标量在降额上限内，无需租用备用冷却。':'调度系统将按计划和可用容量执行。'}实时偏差按实际电量与日前中标量的差额计算。</div>`}
+ <div class="actions">${btn('close','回看出清','btn')}${risk?btn('startRT','接受限功率','btn')+btn('backup','租用备用冷却','btn primary'):btn('startRT','进入运行日','btn primary')}</div>`);
+}
+function extraStep(action,b,id){
+ switch(action){
+  case 'levels':newMenu();break;
+  case 'news':chooseInfo();break;
+  case 'contracts':contracts();break;
+  case 'network':network(Number.isInteger(id)?id:s.i);break;
+  case 'netTime':network(id,gridPhase);break;
+  case 'setStage':network(gridIndex,b.dataset.stage);break;
+  case 'netReset':network(gridIndex,gridPhase);break;
+  case 'netNarrow':case 'netWide':$('netCap').value=action==='netNarrow'?8:55;redrawNetwork();break;
+  case 'useNode':{const f=myCurve();f[gridIndex]=lastExperiment.eastPrice;s.i=gridIndex;saveForecast(f);break}
+  case 'forecast':case 'forecastRead':forecastEditor();break;
+  case 'basePx':d.f.forEach((p,i)=>$('forecast'+i).value=p);priceEdits();break;
+  case 'savePx':saveForecast(priceEdits());break;
+  case 'report':reportTab=b.dataset.tab;displayExtra();$('reports').scrollIntoView({block:'start'});break;
+  case 'sampleCase':detail(6,true);break;
+  case 'samePx':$('simP').value=testRow.price;updateSim();break;
+  case 'restoreSim':if(testRow.example)$('demoContract').checked=false;$('simP').value=testRow.real;updateSim(testRow.act);break;
+  case 'tryQ':updateSim(id);break;
+  default:return false;
+ }
+ return true;
+}
+document.addEventListener('input',e=>{
+ const id=e.target.id;
+ if(id==='netCap'||id==='water')redrawNetwork();
+ if(['simQ','simP','demoContract'].includes(id))updateSim();
+ if(/^forecast\d$/.test(id))priceEdits();
+});
+function quantityPlot(el,svg,w,lab,col,x,short){
+ $('legend').innerHTML='<span><i class="key barline gold"></i>日前中标量</span><span><i class="key barline teal"></i>实际量</span><span class="unit">兆瓦时 · 充负放正</span>';
+ const top=22,bottom=el.clientHeight-(short?75:80),mid=(bottom+top)/2,height=Math.max(20,(bottom-top)/2);
+ const y=v=>mid-v/30*height,bw=Math.min(24,col*.31);
+ let html=`<rect x="${x(s.i)-col*.46}" y="4" width="${col*.92}" height="${bottom+13}" fill="#55e5bf" opacity=".075" rx="4"/>`;
+ for(const v of [-30,-15,0,15,30])html+=`<path d="M${lab},${y(v)}H${w}" stroke="${v===0?'#839ab8':'#354862'}" stroke-dasharray="${v===0?'0':'4 4'}"/><text x="${lab-6}" y="${y(v)+4}" text-anchor="end" font-size="${short?11:13}" fill="#9caec7">${v}</text>`;
+ const sets=[['日前中标','#ffce66',result.rows.map(r=>r.win)],['实际执行','#55e5bf',result.rows.map(r=>canSeeReal(r.i)?r.act:null)]];
+ sets.forEach(([,color,pts],k)=>pts.forEach((v,i)=>{
+   if(!v)return;
+   html+=`<rect x="${x(i)+(k?1.3:-bw-1.3)}" y="${Math.min(mid,y(v))}" width="${bw}" height="${Math.max(1,Math.abs(mid-y(v)))}" fill="${color}" rx="2"/>`;
+ }));
+ result.rows.forEach((r,i)=>{
+   if(!canSeeReal(i)||!r.delta)return;
+   const ty=r.win>=0?y(Math.max(r.win,r.act))-6:y(Math.min(r.win,r.act))+14;
+   html+=`<text x="${x(i)}" y="${ty}" text-anchor="middle" font-size="${short?11:13}" font-weight="700" fill="#f2f7ff">${short?pm(r.delta):'差 '+pm(r.delta)}</text>`;
+ });
+ svg.innerHTML=`<g font-family="Consolas,monospace">${html}</g>`;
+ svg.setAttribute('aria-label','八段中标与实测电量，充电为负，放电为正');
+ sets.push(['偏差量','#fff',result.rows.map(r=>canSeeReal(r.i)?pm(r.delta):null)]);
+ return sets;
+}
+
+</script>
+<script>
+'use strict';
+const {CAP,RATE,EFF,WEAR,times,days,randomDay,forecastGrid,plan,run,round}=Trading;
+const $=id=>document.getElementById(id);
+const n=x=>Number(x).toLocaleString('zh-CN',{maximumFractionDigits:2});
+const money=x=>(x<0?'−':'')+'¥'+n(Math.abs(x));
+const pm=x=>(x>0?'+':'')+n(x);
+const cls=x=>x<0?'red':x>0?'teal':'';
+const period=i=>`${times[i]} – ${times[i+1]}`;
+const iconPaths={
+ map:'M3 5 9 3l6 2 6-2v16l-6 2-6-2-6 2zM9 3v16m6-14v16',
+ book:'M12 6C10 4 7 3.5 2.5 4.5v15c4.5-1 7.5-.5 9.5 1.5 2-2 5-2.5 9.5-1.5v-15C17 3.5 14 4 12 6v15',
+ sound:'M3 9h4l5-4v14l-5-4H3zM16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14',
+ mute:'M3 9h4l5-4v14l-5-4H3zM16 9l6 6m0-6-6 6',
+ pin:'M12 22C4 14 4 10 4 9a8 8 0 1 1 16 0c0 3-2 7-8 13zM15 9a3 3 0 1 1-6 0 3 3 0 0 1 6 0',
+ chart:'M3 3v17h18M6 14l4-5 4 3 6-8',
+ pen:'M4 4h10M4 4v17h16v-9M9 12l9-9 3 3-9 9-4 1z',
+ clock:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M12 7v5l3 2',
+ buy:'M7 3h10v3h2v15H5V6h2zM9 13h6m-3-3v6',
+ sell:'M7 3h10v3h2v15H5V6h2zM9 13h6',
+ list:'M8 5H4v16h16V5h-4M8 3h8v4H8zM8 12h8M8 16h6',
+ cash:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M9 8l3 4 3-4m-6 4h6m-6 3h6m-3-3v5',
+ check:'M4 12l5 5L20 6',
+ battery:'M2 6h17v12H2zM22 10v4M6 10v4m4-4v4',
+ signal:'M2 12h5l3-9 4 18 3-9h5',
+ retry:'M3 11a9 9 0 1 1 2 7M3 4v7h7',
+ close:'M5 5l14 14M5 19 19 5',
+ plus:'M5 12h14M12 5v14',
+ calc:'M4 3h16v18H4zM8 7h8M8 12h1m3 0h1m3 0h.1M8 16h1m3 0h1m3 0h.1',
+};
+function ic(name,size=19,color='currentColor'){
+ if(name==='trophy'||name==='star')return `<svg width="${size}" height="${size}" viewBox="0 0 16 16" fill="${color}" shape-rendering="crispEdges" aria-hidden="true"><path fill-rule="evenodd" d="${name==='star'?'M7 0h2v2h1v3h5v2h-1v1h-1v1h-2v2h1v4h-2v-1H9v-1H7v1H5v1H3v-3h1V9H3V8H2V7H1V5h5V2h1z':'M3 1h10v2h3v4h-1v1h-2V6h1V5h-1v2h-1v2h-2v1H9v2h2v1h2v2H3v-2h2v-1h2v-2H6V9H4V7H3V5H2v1h1v2H1V7H0V3h3zM5 3v3h1V3z'}"/></svg>`;
+ return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${iconPaths[name]}"/></svg>`;
+}
+const btn=(a,t,c='',extra='')=>`<button class="${c}" data-do="${a}" ${extra}>${t}</button>`;
+const row=(title,value,c='')=>`<div class="row"><span>${title}</span><b class="${c}">${value}</b></div>`;
+const keys=['日前申报','市场出清','实时运行','结算复盘'];
+const storeKey='wattGZ-trader-v4';
+let data={sound:false,record:{},recent:[],save:null};
+try{let v=JSON.parse(localStorage.getItem(storeKey));if(v&&v.record&&v.recent)data=v}catch{}
+function fresh(l=0,seed=Math.floor(Math.random()*4294967296)){
+ return {l,seed,phase:0,forecast:null,i:(days[l]??randomDay(seed)).focus,orders:Array(8).fill(null),backup:false,progress:-1,quiz:null,answer:null};
+}
+let s=data.save||fresh(),d,m,result,tab='price',draft,autoTimer,ctx,tipTimer,activePopup='',compare=null;
+const day=()=>s.l===days.length?randomDay(s.seed):days[s.l];
+const key=()=>s.l===days.length?'r'+s.seed:String(s.l);
+function save(){try{data.save=s;localStorage.setItem(storeKey,JSON.stringify(data))}catch{}}
+function toast(text){$('toast').textContent=text;$('toast').className='show';clearTimeout(tipTimer);tipTimer=setTimeout(()=>$('toast').className='',2650)}
+function sound(win=false){
+ if(!data.sound)return;
+ try{
+  if(!ctx)ctx=new (window.AudioContext||window.webkitAudioContext)();
+  if(ctx.state==='suspended')ctx.resume();
+  (win?[523,659,784,1046]:[587,784]).forEach((f,j)=>{
+    let a=ctx.createOscillator(),v=ctx.createGain(),t=ctx.currentTime+j*(win?.109:.057);
+    a.type='square';a.frequency.value=f;v.gain.setValueAtTime(.033,t);v.gain.exponentialRampToValueAtTime(.001,t+.118);
+    a.connect(v);v.connect(ctx.destination);a.start(t);a.stop(t+.12);
+  })
+ }catch{}
+}
+function audioIcon(){$('audio').innerHTML=ic(data.sound?'sound':'mute',20);$('audio').title=data.sound?'关闭音效':'开启音效';$('audio').setAttribute('aria-pressed',String(data.sound))}
+$('levels').innerHTML=ic('map')+'<span>选择关卡</span>';$('levels').setAttribute('aria-label','选择关卡');
+$('manual').innerHTML=ic('book')+'<span>交易手册</span>';$('manual').setAttribute('aria-label','交易手册');
+audioIcon();
+function modal(title,html,wide=false,name=''){
+ activePopup=name;$('popup').className=wide?'wide':'';
+ $('box').innerHTML=`<div class="dhead"><h2 id="dialogtitle">${title}</h2>${btn('close',ic('close',22),'','aria-label="关闭窗口"')}</div><div class="dbody">${html}</div>`;
+ if(!$('popup').open)$('popup').showModal();$('popup').scrollTop=0;
+}
+function closeBox(){$('popup').close();activePopup=''}
+function initDraft(dir){
+ const old=s.orders[s.i],p=userPx(s.i),soc=m.rows[s.i].prev;
+ dir=dir||(old?Math.sign(old.q):soc>=.1&&(p>=320||s.i===7||p===Math.max(...myCurve().slice(s.i)))?1:-1);
+ const limit=Math.max(0,Math.min(RATE,Math.floor((dir===1?soc:(CAP-soc)/EFF)*10+.00001)/10));
+ const same=old&&Math.sign(old.q)===dir;
+ draft={dir,q:same?Math.abs(old.q):limit,bid:same?old.bid:Math.max(0,Math.min(1000,Math.round(p/10)*10-dir*40)),limit};
+}
+function render(reset=true){
+ d=day();m=plan(d,s.orders,myCurve());result=run(d,s.orders,s.backup);
+ if(reset)initDraft();
+ const mint='var(--teal)',gold='var(--gold)';
+ $('banner').innerHTML=`<div class="chapter"><b>${s.l===days.length?'自由模式':'第 0'+(s.l+1)+' 关'}</b>${d.label}</div><h1>${d.name}</h1><div class="goal">${ic('trophy',20,gold)}目标净收益 <b>${n(d.target)}</b> 元</div><div class="pin">${ic('pin',16,mint)}珠江储能站 · 广州</div>`;
+ drawStation(s.l,s.phase,s.progress);
+ $('stages').innerHTML=keys.map((x,i)=>(i?`<i class="${s.phase>=i?'ok':''}"></i>`:'')+`<div ${i===s.phase?'aria-current="step"':''} class="${i<s.phase?'done':i===s.phase?'active':''}"><b>${i<s.phase?ic('check',16):'0'+(i+1)}</b>${x}</div>`).join('');
+ $('game').innerHTML=(s.phase===3?scoreHeader():'')+`<div class="board"><div class="left">
+ <section class="panel chart"><div class="panelhead"><h2>${ic('chart',22,mint)}${s.phase===0?'市场行情':s.phase===1?'日前出清':s.phase===2?'实时行情':'全天行情'}</h2>
+ <div class="switch">${btn('price',s.phase===0?'电价预测':'分时电价',tab==='price'?'on':'')}${s.phase>=2?btn('qty','电量对照',tab==='qty'?'on':''):''}${btn('power','供需预测',tab==='power'?'on':'')}</div></div>
+ <div class="legend" id="legend"></div><div class="plot" id="plot"><svg id="lines" role="img" aria-label="电价与供需走势图"></svg><div class="hit" id="hit"></div><div class="tooltip" id="tooltip" hidden></div></div></section>
+ <section class="coach">${traderAvatar()}<div class="words"><b>带教员 · 小满</b><p>${hint()}</p></div>${btn(s.phase===3?'forecastRead':'news',s.phase===3?'预测评价':'本关情报','ghost')}</section></div><section id="ticket" class="panel ticket ${s.phase===0?'plan':'journal'}"></section></div>`;
+ if(s.phase===0)ticket();else journal();
+ $('bottom').innerHTML=summary();quickIntel();displayExtra();
+ chart();save();
+}
+function hint(){
+ if(s.phase===3&&d.regional)return d.lesson;
+ if(s.phase===3)return result.net>=d.target?'已达到目标。点选曲线上的任意时段，核对每笔成交和实时偏差。':reviewText();
+ if(s.phase===2){
+   if(s.progress<0)return '交易计划已锁定。开始运行后，调度系统逐段执行，你可以暂停核对每笔电费。';
+   const r=result.rows[s.i];if(s.i>s.progress)return '本段尚未运行，当前显示日前中标结果。';
+   if(r.delta)return `${r.event}。本段偏差为 ${pm(r.delta)} 兆瓦时，按实时价 ${r.real} 元结算 ${money(r.rt)}。`;
+   return r.win?'实际电量与日前中标量一致，实时偏差为零。实时价只结算电量差额。':'本段电站待机。观察实时电价与日前出清价之间的差异。';
+ }
+ if(s.phase===1){
+   const r=result.rows[s.i];
+   if(!r.q&&r.cq)return `本段未申报，中标量为零。合约量 ${pm(r.cq)} 兆瓦时按合约价结算，日前差量 ${pm(r.dayQty)} 按日前价结算。`;
+   if(!r.q)return '选择有申报的时段，核对每笔报价为何中标或落选。';
+   if(!r.pass)return `${r.why}。${r.q<0?'买价是你愿意付的最高价。提高买价可增加成交机会。':'卖价是你愿意接受的最低价。降低卖价可增加成交机会。'}`;
+   if(!r.win&&r.q<0)return '电池里没有足够的可用容量。检查此前的放电是否落选。';
+   if(!r.win)return '上一笔买电可能落选了。即使卖价满足条件，电池里也要有足够的电才能放电。';
+   if(r.cq)return `合约量 ${pm(r.cq)} 兆瓦时按 ${r.cp} 元计费，中标量与合约量的差额 ${pm(r.dayQty)} 兆瓦时按 ${r.price} 元计费。`;
+   return `你报了 ${r.bid} 元，实际按节点出清价 ${r.price} 元结算。报价决定是否接受这个价格。`;
+ }
+ if(tab==='power'){const h=forecastGrid(d,s.i);if(d.regional)return `广东净负荷 ${n(h.net)} 吉瓦，预计西电送入 ${n(h.flow)} 吉瓦，本地剩余需求 ${n(h.residual)} 吉瓦。点击顶部「西电东送」试算。`;return `预计负荷 ${h.load} 吉瓦，风光发电 ${h.renew} 吉瓦，剩余 ${h.net} 吉瓦需要其他电源供应。净负荷越高，越可能用到报价高的机组。`}
+ if(m.err)return `${times[m.err.i]} 的计划${m.err.err}，选择该时段调整申报量。`;
+ if(m.count===0){
+   if(contractCount())return `${d.desc} 期初已有合约，零申报也会有合约差价。点击顶部「合约」查看。`;
+   if(s.l===4)return '尝试午间买入，再考虑分到 18 时和 21 时卖出。打开「西电东送」，比较晚峰通道放宽前后的广东电价。';
+   if(s.l>0)return d.desc+' 先查看顶部情报，填入你的日前价格预测，或直接使用系统预测。';
+   return s.i===4?'午间光伏充足，试着在 12:00 充电买入 30 兆瓦时，点击「加入计划」。':'点击曲线下方的时段来选择交易时间。先找出预测电价最低的时段，安排充电。';
+ }
+ if(m.sell===0)return s.i===6?`现在试试放电卖出。充电效率为 90%，你在本段开始时有 ${n(m.rows[6].prev)} 兆瓦时可卖。`:'买入后，选一个更晚的高价时段放电卖出。买入 10 兆瓦时只能存下 9 兆瓦时。';
+ if(m.soc>0&&s.orders[7]?.q>0)return `期末仍有 ${n(m.soc)} 兆瓦时，检查较早卖电时段是否能增加放电量。`;
+ if(m.soc>0)return `计划结束时还剩 ${n(m.soc)} 兆瓦时。库存不计入本局收益，可选后续高价时段继续卖电。`;
+ return '买卖计划已配对。检查预计净收益，提交后看你的报价能否中标。你也可以试试凌晨充电、早高峰放电。';
+}
+function chart(){
+ const el=$('plot');if(!el)return;
+ const svg=$('lines'),isPrice=tab==='price',supply=d.f.map((p,i)=>forecastGrid(d,i));
+ const top=25,wide=el.clientWidth,w=wide,short=w<490,tiny=w<385,lab=parseFloat(getComputedStyle(el).getPropertyValue('--label')),width=w-lab;
+ const bottom=el.clientHeight-(short?62:67),ht=bottom-top,col=width/8;
+ const x=i=>lab+(i+.5)*col;
+ let plots;
+ if(tab==='qty'){plots=quantityPlot(el,svg,w,lab,col,x,short)}else{
+ svg.setAttribute('aria-label',isPrice?'八段电价走势':'用电负荷和风光出力预测');
+ let max=isPrice?Math.max(...myCurve(),...(s.phase?d.da:[]),...(s.phase>=2?d.rt.slice(0,s.progress+1):[])):Math.max(...supply.map(z=>z.load));
+ let unit=isPrice?Math.max(100,Math.ceil((max+5)/400)*100):Math.ceil(max/40)*10;max=unit*4;
+ const y=v=>bottom-v/max*ht;
+ plots=!isPrice?[['用电负荷','#ffce66',supply.map(z=>z.load)],['风光发电','#56dfbd',supply.map(z=>z.renew)],['净负荷','#83b5ff',supply.map(z=>z.net)]]:
+ [[s.forecast?'本次预测':'系统预测',s.phase?'#92a6c6':'#ffce66',myCurve()]];
+ if(isPrice&&s.phase)plots.push(['日前价','#ffce66',d.da]);
+ if(isPrice&&s.phase>1)plots.push(['实时价','#56dfbd',d.rt.slice(0,s.progress+1)]);
+ $('legend').innerHTML=plots.map(([title,color],i)=>`<span><i style="color:${color}" class="key ${isPrice&&s.phase&&i===0?'dash':''}"></i>${title}</span>`).join('')+`<span class="unit">${isPrice?'元 / 兆瓦时':'吉瓦'}</span>`;
+ let body='<defs><linearGradient id="area" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffbd45" stop-opacity=".25"/><stop offset="1" stop-color="#ff9c37" stop-opacity=".015"/></linearGradient></defs>';
+ for(let j=0;j<=4;j++)body+=`<path d="M${lab},${y(j*unit)}H${w}" stroke="#304158" stroke-dasharray="${j?'4 4':'0'}"/><text x="${lab-(short?6:12)}" y="${y(j*unit)+4}" fill="#8ea2be" text-anchor="end" font-size="${short?11:13}">${j*unit}</text>`;
+ body+=`<rect x="${x(s.i)-col*.44}" y="4" width="${col*.88}" height="${bottom-4}" rx="4" fill="#55e5bf" opacity=".077"/><path stroke="#56ddbd" opacity=".6" stroke-dasharray="4 4" d="M${x(s.i)},8V${bottom}"/>`;
+ plots.forEach(([title,color,pts],j)=>{
+   if(!pts.length)return;
+   const dotted=isPrice&&s.phase&&j===0;
+   const line=pts.map((v,i)=>(i?'L':'M')+x(i)+','+y(v)).join('');
+   if(j===(s.phase&&isPrice?1:0))body+=`<path fill="url(#area)" d="${line} L${x(7)},${bottom} L${x(0)},${bottom}Z"/>`;
+   body+=`<path fill="none" stroke="${color}" stroke-linejoin="round" stroke-width="${dotted?1.7:2.7}" ${dotted?'stroke-dasharray="5 5"':''} d="${line}"/>`;
+   if(!dotted)pts.forEach((v,i)=>{body+=`<circle cx="${x(i)}" cy="${y(v)}" r="${i===s.i?5.7:3.8}" stroke="${i===s.i?'#6aefd0':color}" stroke-width="${i===s.i?3:2}" fill="#142235"/>`});
+ });
+ const a=isPrice?(s.phase?d.da:myCurve()):supply.map(z=>z.load);
+ a.forEach((v,i)=>{
+   if((s.phase||!isPrice)&&s.i!==i)return;
+   const isSel=i===s.i,val=isSel&&isPrice&&s.phase>=2&&i<=s.progress?d.rt[i]:v;
+   let yy=y(val)-13;
+   if(isSel){
+    const bw=Math.min(51,col*.98);
+    body+=`<rect x="${x(i)-bw/2}" y="${yy-15}" width="${bw}" height="22" fill="#53e2bf" rx="4"/>`;
+   }
+   body+=`<text x="${x(i)}" y="${yy+1}" fill="${isSel?'#052b27':'#ffda83'}" text-anchor="middle" font-size="${short?12:14}" font-weight="700" stroke="${isSel?'none':'#121f32'}" stroke-width="4" paint-order="stroke">${val}</text>`;
+ });
+ svg.innerHTML=`<g font-family="Consolas, monospace">${body}</g>`;
+ }
+ $('hit').innerHTML=myCurve().map((v,i)=>{
+   const o=s.orders[i],r=result.rows[i],q=s.phase===0?o?.q:s.phase===1||i>s.progress?r.win:r.act;
+   const label=q?(q<0?'充':'放')+n(Math.abs(q)):o&&s.phase?(r.win?'限为零':'落选'):s.phase?'待机':'+';
+   return btn('slot',`<span>${tiny?times[i].slice(0,2)+'时':times[i]}</span><span class="order">${label}</span>`,(i===s.i?'chosen ':'')+(q?q<0?'in':'out':o?'miss':''),`data-id="${i}" aria-label="${period(i)}，预测价 ${v}，${label==='+'?'未申报':label}" aria-pressed="${i===s.i}"`);
+ }).join('');
+ $('hit').querySelectorAll('button').forEach((b,i)=>{
+   b.onpointerenter=e=>{
+     if(e.pointerType==='touch')return;
+     const tip=$('tooltip');tip.hidden=false;
+     tip.innerHTML=`<b>${period(i)}</b><div class="meta">${s.i===i?'当前选中时段':'悬停预览 · 点击选中'}</div>`+plots.map(([name,color,pts])=>pts[i]!=null?`<div style="color:${color}">${name}　${pts[i]}</div>`:'').join('')+(tab!=='power'?'':`光伏 ${d.sun[i]}　风电 ${d.wind[i]}`);
+     tip.style.left=Math.max(0,Math.min(w-tip.offsetWidth,i<4?x(i)+12:x(i)-tip.offsetWidth-12))+'px';
+   };
+   b.onpointerleave=()=>$('tooltip').hidden=true;
+ });
+}
+function stepper(id,val,unit,limit,step){
+ const name=id==='amount'?'电量':'价格';
+ return `<div class="step">${btn('less','−','',`data-for="${id}" aria-label="减少${name}"`)}<div class="entry"><input id="${id}" type="number" min="0" max="${limit}" step="${step}" value="${val}" aria-label="申报${name}"><small>${unit}</small></div>${btn('more','＋','',`data-for="${id}" aria-label="增加${name}"`)}</div>`;
+}
+function ticket(){
+ const {dir,q,bid,limit}=draft,buy=dir<0,old=s.orders[s.i];
+ $('ticket').innerHTML=`<div class="panelhead"><h2>${ic('pen',21,'var(--teal)')}交易申报</h2><span class="period">${ic('clock',16,'var(--muted)')}${period(s.i)}</span></div>
+ <div class="dirs">${btn('buy',ic('buy',18)+'充电买入','buy '+(buy?'on':''),`aria-pressed="${buy}"`)}${btn('sell',ic('sell',18)+'放电卖出','sell '+(buy?'':'on'),`aria-pressed="${!buy}"`)}</div>
+ <div class="field"><div class="between"><label for="amount">申报电量</label>${btn('max',`最多${buy?'买':'卖'} ${n(limit)} 兆瓦时`,'small '+(buy?'teal':'gold'))}</div>
+ ${stepper('amount',q,'兆瓦时',limit,.1)}
+ <input type="range" aria-label="快速选择申报电量" id="range" min="0" max="${limit}" value="${q}" step=".1" class="range" style="--accent:var(--${buy?'teal':'gold'});--pct:${limit?q/limit*100:0}%" ${limit?'':'disabled'}></div>
+ <div class="field"><div class="between"><div class="align"><label for="bid">${buy?'最高买价':'最低卖价'}</label>${btn('limits','?','help','aria-label="什么是申报价格"')}</div><span class="small muted">预测价 <b class="gold mono">${userPx(s.i)}</b></span></div>${stepper('bid',bid,'元/兆瓦时',1000,1)}</div>
+ <div class="note" id="impact" aria-live="polite"></div>
+ <div class="actions">${old?btn('cancelorder','撤销','btn'):''}${btn('add',(old?ic('check')+'更新计划':ic('plus')+'加入计划'),'btn primary','id="add"')}</div>`;
+ impact();
+}
+function candidate(){
+ const orders=[...s.orders];orders[s.i]={q:round(draft.dir*draft.q),bid:draft.bid};return orders;
+}
+function impact(){
+ const {dir,q,bid,limit}=draft,p=userPx(s.i),buy=dir<0;
+ let warn=!limit?(buy?'可用容量不足，请选择放电或其他时段。':'余电不足 0.1 兆瓦时，请先在更早时段充电。'):
+ !Number.isFinite(q)||q<=0?'请填写大于零的申报电量。':q>limit?`本时段最多${buy?'买入':'卖出'} ${n(limit)} 兆瓦时。`:
+ Math.abs(q*10-Math.round(q*10))>1e-5?'电量最多保留一位小数。':
+ !Number.isInteger(bid)||bid<0||bid>1000?'报价范围为 0～1,000 元，请填写整数。':'';
+ $('add').disabled=!!warn;
+const atRisk=buy?bid<p:bid>p;
+ if(warn){$('impact').innerHTML=`<span class="red">${warn}</span>`;return}
+ const c=contractAt(s.i),qty=dir*q,term=Trading.settlement(c.q,c.p,qty,p,qty,p);
+ const memo=c.q?'（含合约）':'';
+ const suffix=buy?`段末可用 ${n(round(m.rows[s.i].prev+q*EFF))} 兆瓦时`:`另计磨损 ${money(term.cost)}`;
+ $('impact').innerHTML=`本段预计电费${memo} <b class="${buy?'teal':'gold'}">${money(term.da)}</b>，${suffix}。`+
+ (atRisk?`<br><span class="gold">按预测价可能落选，${buy?'提高买价':'降低卖价'}更容易成交。</span>`:'');
+
+}
+function setAmount(q){
+ q=round(Math.min(Math.max(0,q),draft.limit));draft.q=q;
+ $('amount').value=q;$('range').value=q;$('range').style.setProperty('--pct',(draft.limit?q/draft.limit*100:0)+'%');impact();
+}
+function add(){
+ if($('add').disabled)return;
+ const prev=s.orders[s.i],was=s.i;s.orders=candidate();sound();
+
+ if(!prev&&draft.dir<0&&s.i<7&&!s.orders.slice(s.i+1).some(o=>o)){
+   const rest=myCurve().slice(s.i+1);s.i=s.i+1+rest.indexOf(Math.max(...rest));
+ }
+ render();toast(prev?'这笔申报已更新':draft.dir<0&&s.i!==was?'买电计划已加入，已选中后续预测最高价时段':'已加入申报计划');
+ if(matchMedia('(max-width:900px)').matches)$('stages').scrollIntoView({block:'start'});
+}
+function stat(label,value,icon,extra=''){
+ const inside=`<div class="title">${icon?ic(icon,17):''}${label}</div><div class="value">${value}</div>`;
+ return extra?btn(extra,inside,'stat summarylink'):`<div class="stat">${inside}</div>`;
+}
+function batt(v){
+ return `<div class="align"><div class="track">${Array.from({length:10},(_,i)=>`<i class="${i<Math.round(v/CAP*10)?'lit':''}"></i>`).join('')}</div><span class="${v<0||v>CAP?'red':''}">${n(v)}<small> / 30 兆瓦时</small></span></div>`;
+}
+function summary(){
+ const sep='<div class="separator"></div>';
+ const {phase}=s;
+ let list;
+ if(phase===0){
+  list=[stat('申报计划 <span class="teal">查看</span>',`${m.count} <small>笔</small>`,'list','orders'),
+   stat('预计期末电量',batt(m.soc),'battery'),
+   stat(`${contractCount()?'含合约预计净收益':'预计净收益'} ${btn('profit','?','help','aria-label="查看收益估算方法"')}`,`<span class="${cls(m.net)}">${m.err?'待校正':money(m.net)}</span>`,'cash'),
+   btn('submit','提交日前申报','btn confirm',!m.count||m.err?'disabled':'')];
+ }else if(phase===1){
+  list=[stat('中标时段 <span class="teal">查看</span>',`${result.filled} <small>/ ${m.count} 笔</small>`,'list','orders'),stat('日前期末电量',batt(result.soc),'battery'),stat('合约与日前合计',`<span class="${cls(result.da)}">${money(result.da)}</span>`,'cash'),btn('prepare','进入实时运行','btn confirm')];
+ }else if(phase===2){
+   const done=result.rows.slice(0,s.progress+1);
+   const net=round(done.reduce((a,b)=>a+b.cash,0)-result.fee);
+   list=[stat('运行进度',`${s.progress+1} <small>/ 8 段</small>`,'clock'),stat('当前电量',batt(done.at(-1)?.actual||0),'battery'),stat('累计净收益',`<span class="${cls(net)}">${money(net)}</span>`,'cash'),btn(s.progress===7?'finish':'auto',s.progress===7?'查看结算单':autoTimer?'暂停运行':s.progress<0?'开始运行':'继续运行','btn confirm')];
+ }else{
+  list=[stat('本局星级',medals(stars()),''),stat('期末电量',batt(result.actual),'battery'),stat('本关最佳',money(data.record[key()]?.best??result.net),'trophy'),`<div class="align">${btn('replay',ic('retry',17)+'重玩本局','btn')}${btn(s.l<days.length-1?'next':'random',s.l<days.length-1?'下一关':'随机新局','btn primary')}</div>`];
+ }
+ return '<div class="bar">'+list.join(sep)+'</div>';
+}
+function journal(){
+ const r=result.rows[s.i],ready=canSeeReal(s.i);
+ let content=`<div class="panelhead"><h2>${ic(s.phase===1?'list':s.phase===2?'signal':'calc',21,'var(--teal)')}${s.phase===1?'中标详情':s.phase===2?'调度执行':'逐笔核算'}</h2><span class="period">${period(s.i)}</span></div>`;
+ if(!ready){
+  content+=`<div class="box">${row('你的申报',r.q?`${r.q<0?'买入':'卖出'} ${n(Math.abs(r.q))} 兆瓦时`:'未申报')}${row('申报限价',r.q?n(r.bid)+' 元':'—')}${row('日前出清价',n(r.price)+' 元','gold')}${row('中标电量',`${pm(r.win)} 兆瓦时`,r.q&&!r.win?'red':'teal')}</div>
+  <div class="between"><span class="flag" style="${r.q&&!r.win?'color:var(--red);background:#412d36':''}">${r.why}</span><span class="small muted">计划余电 ${n(r.soc)} 兆瓦时</span></div>
+  <div>${row('中长期合约电费',money(r.long))}${row('日前偏差电费',money(r.dayDiff))}<div class="line">${row('前两项合计',money(r.da),cls(r.da))}</div></div>
+  <div class="note">${r.cq?`合约量 ${pm(r.cq)} 兆瓦时，日前差量为 ${pm(r.dayQty)} 兆瓦时。`:`本段无合约，日前偏差电费为 ${pm(r.win)} × ${r.price} ＝ ${n(r.da)} 元。`}</div>`;
+ }else{
+  content+=`<div class="box">${row('日前价 / 实时价',`${n(r.price)} / ${n(r.real)} 元`,'gold')}${row('日前中标量 / 实际量',`${pm(r.win)} / ${pm(r.act)} 兆瓦时`)}${row('实时偏差量',pm(r.delta)+' 兆瓦时','teal')}${row('段末余电',n(r.actual)+' 兆瓦时')}</div>
+  <div>${row('中长期合约电费',money(r.long),'blue')}${row('日前偏差电费',money(r.dayDiff),'gold')}${row('实时偏差电费',money(r.rt),'teal')}${row('放电磨损',money(-r.cost))}<div class="line">${row('本段净收益',money(r.cash),cls(r.cash))}</div></div>
+  <div class="note">${r.event?`${r.event}。`:''}${gapExplanation(r)}</div>`;
+ }
+ if(s.phase===1)content+=`<div class="actions">${btn('why','出清原理','btn fill')}${btn('orders','全部结果','btn fill')}</div>`;
+ if(s.phase===2)content+=`<div class="flow"><i style="width:${(s.progress+1)*12.5}%"></i></div><div class="actions">${btn('onestep','推进一段','btn fill',s.progress===7?'disabled':'')}${btn('skip','运行至日终','btn fill',s.progress===7?'disabled':'')}</div>`;
+ if(s.phase===3)content+=`<div class="actions">${btn('detail','查看公式与试算','btn fill')}${btn('forecastRead','预测评价','btn fill')}</div>`;
+ $('ticket').innerHTML=content;
+}
+function orderTable(){
+ const pending=!s.phase;
+ let rows=result.rows.map((r,i)=>{
+   if(!r.q&&!r.cq)return '';
+   return `<tr><td>${btn('goto',times[i],'',`data-id="${i}"`)}</td>${contractCount()?`<td>${pm(r.cq)}</td><td>${r.cq?r.cp:"—"}</td>`:""}<td class="${r.q<0?'teal':'gold'}">${r.q?(r.q<0?'买 ':'卖 ')+n(Math.abs(r.q)):'无申报'}</td><td>${r.bid??'—'}</td><td>${userPx(i)}</td>${pending?`<td>${n(m.rows[i].soc)}</td><td>${money(m.rows[i].cash)}</td>`:`<td>${r.price}</td><td>${pm(r.win)}</td><td>${r.why}</td>`}</tr>`;
+ }).join('');
+ return `<div class="twrap"><table><thead><tr><th>时段</th>${contractCount()?'<th>合约量</th><th>合约价</th>':''}<th>申报量</th><th>限价</th><th>预测价</th>${pending?'<th>段末余电</th><th>预计净额</th>':'<th>出清价</th><th>中标量</th><th>结果</th>'}</tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+function ordersBox(submit=false){
+ const pending=!s.phase,atRisk=s.orders.filter((o,i)=>o&&(o.q<0?o.bid<userPx(i):o.bid>userPx(i))).length;
+ const notes=[m.soc>0?'期末库存不折现，考虑在后续时段卖出。':'',atRisk?`有 ${atRisk} 笔限价按预测价可能落选。`:'',m.err?`${times[m.err.i]} ${m.err.err}，请调整电量。`:''].filter(Boolean);
+ modal(submit?'确认日前申报':pending?'申报计划':'日前中标结果',!m.count&&!contractCount()?`<p>还没有加入计划的申报。选择 12 时，在申报面板设置买入电量与最高买价。</p><div class="actions">${btn('close','返回申报','btn primary')}</div>`:
+ `${!m.count&&contractCount()?'<div class="notice">尚未申报。以下合约仍需结算，当前每段中标量按 0 估计。合约量 ×（合约价 − 预测价）构成此时的预估电费。</div>':''}<p>${pending?'点击时间可编辑对应申报。估算假设每笔都按预测价成交，已计入合约与放电磨损。':'点击时间查看结果。充电量为负，放电量为正。'}</p>${orderTable()}<div class="meta">电量单位为兆瓦时，电价单位为元/兆瓦时，金额单位为元。</div>
+ ${pending&&notes.length?`<div class="notice">${notes.join(' ')}</div>`:''}
+ <div class="box">${pending?row('预计净收益',m.err?'待校正':money(m.net),cls(m.net))+row('预计期末电量',n(m.soc)+' 兆瓦时'):row('合约与日前合计',money(result.da),cls(result.da))+row('日前期末电量',n(result.soc)+' 兆瓦时')}</div>
+ ${submit?'<p style="margin-top:14px">提交后，当前预测与本局报价一起锁定。市场将公布各时段的出清价。</p>':''}
+ <div class="actions">${pending&&!submit&&m.count?btn('clear','清除计划','btn'):''}${btn('close',submit?'返回编辑':'返回','btn')}${submit?btn('clearDA','确认提交','btn primary'):''}</div>`,true,'orders');
+}
+function clearDA(){
+ if(!m.count||m.err)return;
+ closeBox();s.phase=1;s.i=result.rows.find(r=>r.q&&r.win!==r.q)?.i??result.rows.find(r=>r.q)?.i??4;
+ tab='price';render();sound(true);moveToGame();
+}
+function moveToGame(){if(innerWidth<901||$('stages').getBoundingClientRect().top<0)$('stages').scrollIntoView({block:'start'})}
+
+function startRT(backup){
+ closeBox();s.backup=backup;s.phase=2;s.progress=-1;s.i=0;tab='price';render();moveToGame();sound();autoRun();
+}
+function pause(){clearInterval(autoTimer);autoTimer=null}
+function advance(end=false){
+ s.progress=end?7:Math.min(7,s.progress+1);s.i=s.progress;
+ if(s.progress===7){pause();sound(true)}
+ render();
+}
+function autoRun(){
+ if(autoTimer){pause();render();return}
+ if(s.progress>=7)return;
+ autoTimer=setInterval(()=>{if(!$('popup').open&&!document.hidden)advance()},2400);advance();
+}
+function stars(){
+ return Number(result.net>0)+Number(result.net>=d.target)+Number(s.answer===s.quiz?.correct);
+}
+function medals(v){return `<div class="medals" aria-label="${v} 颗星">${[1,2,3].map(i=>ic('star',23,i<=v?'#ffcf61':'#40516b')).join('')}</div>`}
+function getQuiz(){
+ const local=localQuiz();if(local)return local;
+ const first=result.rows.find(r=>r.win&&r.price!==r.bid);
+ if(s.l===0&&first){
+   const a=[first.bid,first.price,first.real];if(new Set(a).size===3)
+   return {q:`${times[first.i]} 的中标电量，日前电费按哪个价格计算？`,options:a.map(p=>`${p} 元/兆瓦时`),correct:1,why:`申报价 ${first.bid} 元决定是否接受交易。日前中标量按照节点出清价 ${first.price} 元计费。实时价 ${first.real} 元只用于偏差部分。`};
+ }
+ const shortfall=result.rows.find(r=>r.delta<0);
+ if(shortfall)return {q:`${times[shortfall.i]} 日前中标放电 ${n(shortfall.win)} 兆瓦时，实放 ${n(shortfall.act)} 兆瓦时，实时价 ${shortfall.real} 元。偏差电费为多少？`,
+ options:[`增加 ${money(-shortfall.rt)}`,'没有变化',`扣回 ${money(-shortfall.rt)}`],correct:2,why:`实际少送 ${n(-shortfall.delta)} 兆瓦时，按实时价格扣回 ${money(-shortfall.rt)}。这里单独计算偏差电费，尚未考虑磨损。`};
+ if(s.l===1)return {q:'午间最高买价为 175 元，当段日前出清价为 295 元。这笔充电申报会怎样？',options:['未中标','按 175 元买电','按 295 元买电'],correct:0,why:'最高买价规定了可以接受的价格上限。295 元超过了 175 元，因此该笔落选。'};
+ if(s.l>=2)return {q:'假设本时段没有合约，日前中标放电 10 兆瓦时，实际放电 8 兆瓦时，实时价 600 元。偏差电费是多少？',options:['增加 1,200 元','扣回 1,200 元','扣回 6,000 元'],correct:1,why:'偏差为 8 − 10 ＝ −2 兆瓦时，按实时价计得 −1,200 元。'};
+ return {q:'按本局 90% 的充电效率，买入 20 兆瓦时，最多可以卖出多少？',options:['18 兆瓦时','20 兆瓦时','22 兆瓦时'],correct:0,why:'20 × 90% ＝ 18 兆瓦时，另外 2 兆瓦时是充电损耗。'};
+}
+function quiz(){
+ if(!s.quiz)s.quiz=getQuiz();
+ const z=s.quiz,done=s.answer!==null,correct=s.answer===z.correct;
+ modal('值班考题 · 知识星',`<p>${z.q}</p><div class="question">${z.options.map((t,i)=>btn('answer',t,'option '+(done?i===z.correct?'correct':s.answer===i?'wrong':'':''),`data-id="${i}" ${done?'disabled':''}`)).join('')}</div>
+ ${done?`<div class="box"><b class="${correct?'teal':'gold'}">${correct?'回答正确，获得一颗知识星。':'正确答案为「'+z.options[z.correct]+'」。'}</b><br>${z.why}</div>`:'<div class="note">首次答对获得一颗星。作答不影响交易收益。</div>'}
+ <div class="actions">${btn('close',done?'返回结算单':'稍后作答','btn primary')}</div>`);
+}
+function updateRecord(first=false){
+ const prev=data.record[key()]||{stars:0,best:-Infinity,count:0};
+ if(first){compare=prev.count?prev.last:null;s.prev=compare}
+ data.record[key()]={best:Math.max(prev.best,result.net),last:result.net,stars:Math.max(prev.stars,stars()),count:prev.count+Number(first)};
+ if(first){data.recent.unshift({l:s.l,seed:s.seed,net:result.net,count:m.count,stars:stars()});data.recent.length=Math.min(data.recent.length,10)}
+ else if(data.recent.length)data.recent[0].stars=stars();
+ save();
+}
+function finish(){
+ pause();if(s.phase!==2||s.progress<7)return;
+ s.phase=3;s.quiz=getQuiz();s.i=result.rows.find(r=>r.cq&&r.delta)?.i??result.rows.find(r=>r.delta)?.i??result.rows.find(r=>r.q&&!r.win)?.i??result.rows.find(r=>r.q>0)?.i??4;
+ tab='price';updateRecord(true);render();sound(true);moveToGame();
+}
+function scoreHeader(){
+ const passed=result.net>=d.target;
+ return `<div class="finish"><div class="align">${ic('trophy',34,passed?'#ffcf61':'#88a4c8')}<div><b>${passed?'目标达成':'本局结算'}</b><div class="small muted">${s.prev!=null?'较上次 '+pm(round(result.net-s.prev))+' 元':passed?'超过目标 '+n(round(result.net-d.target))+' 元':'距目标 '+n(round(d.target-result.net))+' 元'}</div></div></div><div class="align"><span class="muted">净收益</span><span class="big ${cls(result.net)}">${money(result.net)}</span></div><div class="align">${medals(stars())}${btn('quiz',s.answer===null?'答题赢星':'回看考题','btn slim')}</div></div>`;
+}
+function reviewText(){
+ const fail=result.rows.find(r=>r.q&&!r.pass);
+ if(fail)return `${times[fail.i]} ${fail.why}，出清价 ${fail.price} 元。试着${fail.q<0?'提高最高买价，或在凌晨提前买电':'调低最低卖价，避免错过放电机会'}。`;
+ if(result.actual>0)return `期末剩余 ${n(result.actual)} 兆瓦时，没有折算收益。关注剩余容量，试着将部分放电安排到 21 时。`;
+ if(result.net<d.target&&s.l===2)return '试试凌晨充电、早高峰放电，再做午间到晚峰的第二轮交易。也可以将晚峰电量分到 18 时和 21 时。';
+ if(result.net<d.target&&d.regional)return d.lesson;
+ if(result.net<d.target)return '试着在凌晨低价买入、早高峰卖出，午间再充电。使用同一行情检验第二轮交易能增加多少收益。';
+ return d.lesson;
+}
+
+function restart(l,seed,reuse=false){
+ pause();const orders=s.orders,forecast=s.forecast;reportTab='account';
+ s=fresh(l,seed);if(reuse){s.orders=orders;s.forecast=forecast}
+ tab='price';closeBox();render();window.scrollTo({top:0,behavior:'instant'});
+}
+function replay(){
+ modal('重玩同一行情',`<p>市场出清价、实时价格和设备事件保持一致。可以沿用上次的预测和申报计划，只变更一笔交易后观察差异。</p>
+ <div class="actions">${btn('again','全新计划','btn')}${btn('keep','沿用上次计划','btn primary')}</div>`);
+}
+function selectLevel(i){
+ if((m.count||s.phase||s.forecast)&&s.phase<3){
+  pause();modal('开始新一局',`<p>当前交易日尚未结算，开启新局会清除这一天的进度。已完成关卡的成绩保留。</p><div class="actions">${btn('close','返回本局','btn')}${btn('newgame','开始新局','btn primary',`data-id="${i}"`)}</div>`);if(s.phase===2)render();
+ }else restart(i);
+}
+function manual(page='play'){
+ const intro=`<div class="between"><strong>学习三项电费</strong>${btn('sampleCase','晚峰试算','btn slim primary')}</div><h3>你的岗位</h3><p>你负责珠江储能站的现货申报。站内初始可用电量为零，先买入充电，再把储存的电量卖到更晚的时段，争取完成关卡收益目标。</p>
+ <h3>怎样完成第一局</h3><p>① 点选 12 时，选择充电买入 30 兆瓦时，保留默认买价，点击「加入计划」。</p><p>② 点选 18 时，选择放电卖出。充电有 10% 损耗，最多卖出 27 兆瓦时。提交前可点相应时段更新或撤销。</p><p>③ 提交日前申报，核对出清结果，进入运行日。系统按模拟调度指令执行。日终查看结算单，回答值班考题。选择关卡后可直接进入任意情景，第四关开始启用西电东送实验。</p>
+ <h3>预测员与交易员</h3><p>顶部「填写预测」让你逐段判断本站日前价格，未调整的时段沿用系统预测。填写预测不会替你申报。限价决定能否接受市场价格。日终「预测评价」分开报告预测误差、自动排程对照和实际盈亏。点击「本关情报」随时查看天气和已公布的站内限制。</p><h3>如何计分</h3><p>净收益大于零、达到关卡目标、答对本局考题各得一颗星。关卡可以自由选择，支持同一行情重玩。进度保存在当前浏览器中。</p>`;
+ const price=`<h3>电价是怎么来的？</h3><p>先用用电负荷减去风电、光伏出力，得到本局的净负荷。其他供电条件相同时，净负荷增加，可能需要调用报价更高的机组。</p>
+ <h3>试试边际出清</h3><p>假设没有输电约束和网损，三组机组按报价从低到高供应。拖动滑块，观察满足最后 1 兆瓦需求的机组。</p>
+ <div class="box"><div class="between">用电需求 <strong id="demand"></strong></div><input type="range" id="merit" class="range" aria-label="用电需求" min="5" max="100" step="5" value="65" style="--accent:var(--teal);--pct:63%"><div id="meritText"></div></div>
+ <h3>什么是节点电价？</h3><p>可理解为某一位置在这一刻多用一单位电，系统为满足它而增加的成本。输电受限时，不同地点的价格可能不同。本局电站只使用所在节点的价格。</p>
+ <h3>储能怎样申报？</h3><p>买入申报填最高愿付价，出清价低于或等于它才有机会成交。卖出申报填最低接受价，出清价达到或超过它才有机会成交。可用电量和容量也会限制实际中标量。</p>`;
+ const accounting=`<div class="between"><strong>晚峰为什么有价差却没有偏差电费？</strong>${btn('sampleCase','晚峰试算','btn slim primary')}</div><h3>电量和功率</h3><p>功率为 10 兆瓦的电站连续运行 3 小时，最多交换 30 兆瓦时电量。1 兆瓦时等于 1,000 度电。本局电池可用容量 30 兆瓦时，损耗全部在充电端计算，充入 10 兆瓦时增加 9 兆瓦时可用电量。</p>
+ <h3>预计收益与实际结算</h3><p>预计净收益假设申报量全额按预测价成交，计入固定合约和每放电 1 兆瓦时 20 元的磨损。真实成交情况要等市场出清后才能看到。</p>
+ <div class="box">中长期电费 ＝ 合约量 × 合约价<br>日前偏差电费 ＝（日前中标量 − 合约量）× 日前出清价<br>实时偏差电费 ＝（实际量 − 日前中标量）× 实时价<br>净收益 ＝ 中长期电费 ＋ 日前偏差电费 ＋ 实时偏差电费 − 放电磨损 − 备用费用</div>
+ <h3>为什么少发电还要扣钱？</h3><p>假设日前中标放电 10 兆瓦时，日前价 400 元，计入 4,000 元。若实际只放出 8 兆瓦时，实时价 600 元，则偏差电费为 −1,200 元。两项合计 2,800 元，扣除 160 元磨损后剩余 2,640 元。</p><p>买电量记负，卖电量记正。实际执行量与日前中标量一致时，实时偏差电费为零，日前偏差仍取决于合约量。期末库存单列，本局只计算当日现金收支和设定成本。</p>`;
+ const sources=`<h3>教学模型的范围</h3><p>本游戏借鉴广东独立储能参与现货交易的流程。场站、天气、负荷、电价及费用均为虚构数据。仅供学习，不连接真实市场。</p>
+ <p>一天压缩为 8 个三小时时段，每段允许一个方向、一笔限价申报，报价范围为 0～1,000 元/兆瓦时。系统按预设节点价格、报价条件与电量约束顺序判断成交，储能站不影响价格。前三关电价由关卡设定。第四关起，两地边际报价和西电东送通道共同决定本站电价。使用无网损、单向输电的两节点模型。</p>
+ <p>真实市场可涉及分段报价、96 点计划、网络安全约束和跨时段优化。游戏略去这些计算及整点荷电约束。实时执行由模拟调度与设备事件决定，备用冷却是练习风险决策的虚构选项。</p>
+ <p>第六关起和随机局带有中长期合约。假设合约结算参考点价格等于本站日前节点价，因此合约阻塞电费为零。统一用有符号电量展示充放电，省略辅助服务、分摊返还、考核和税费。日终成绩仅表示本局模拟净收益。</p>
+ <h3>规则参考</h3><p><a href="https://drc.gd.gov.cn/attachment/0/517/517468/4148213.pdf#page=3" target="_blank" rel="noopener noreferrer">广东省新型储能参与电力市场交易实施方案</a>，第 3～4 页。</p>
+ <p><a href="https://nfj.nea.gov.cn/xwzx/jgdt/202401/t20240131_235360.html" target="_blank" rel="noopener noreferrer">国家能源局南方监管局关于新型储能报量报价的介绍</a>。</p>
+ <p><a href="https://nxepta.com/attached/file/20260205/20260205011306600.pdf#page=28" target="_blank" rel="noopener noreferrer">广东电力现货市场结算实施细则（2026 年修订）</a>，第 7.3 节，转载文本。</p>
+ <p><a href="https://www.nea.gov.cn/20260109/b7b32f9ae65f417886574d3a3ccd5c1c/c.html" target="_blank" rel="noopener noreferrer">国家能源局 · 南方电网西电东送</a>，背景资料。游戏参数仅用于教学。</p>`;
+ const sections={play:['玩法',intro],why:['出清',price],profit:['结算',accounting],sources:['依据',sources]};
+ modal('交易手册',`<div class="switch" style="justify-content:space-around;margin-bottom:17px">${Object.entries(sections).map(([k,v])=>btn(k,v[0],k===page?'on':'')).join('')}</div><div>${sections[page][1]}</div>`,false,'manual');
+ if(page==='why')merit();
+}
+function merit(){
+ const load=+$('merit').value,price=load<=40?10:load<=80?400:780;
+ $('demand').textContent=load+' 兆瓦';$('merit').style.setProperty('--pct',(load-5)/95*100+'%');
+ $('meritText').innerHTML=[['光伏',40,10,0],['煤电',40,400,40],['燃气',20,780,80]].map(([name,cap,p,base])=>{
+  const used=Math.min(cap,Math.max(0,load-base));
+  return row(name+' · 报价 '+p+' 元',`中标 ${used} / ${cap} 兆瓦`,p===price?'gold':'');
+ }).join('')+`<div class="line">边际机组为 <b class="gold">${price===10?'光伏':price===400?'煤电':'燃气'}</b>，同一节点中标电量统一按 <b class="gold">${price} 元/兆瓦时</b> 计费。<br>光伏按此功率运行 1 小时可获得 ${money(Math.min(load,40)*price)}。</div>`;
+}
+document.addEventListener('input',e=>{
+ const t=e.target;
+ if(t.id==='merit'){merit();return}
+ if(t.id==='range'){setAmount(+t.value);return}
+ if(t.id==='amount'){draft.q=t.valueAsNumber;$('range').value=t.value;$('range').style.setProperty('--pct',(draft.limit?Math.min(100,+$('range').value/draft.limit*100):0)+'%');impact()}
+ if(t.id==='bid'){draft.bid=t.valueAsNumber;impact()}
+});
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-do]');if(!b||b.disabled)return;
+ const action=b.dataset.do,id=Number(b.dataset.id),delta=action==='less'?-1:1;
+ if(extraStep(action,b,id))return;
+ switch(action){
+  case 'audio':data.sound=!data.sound;save();audioIcon();sound();toast(data.sound?'音效已开启':'音效已关闭');break;
+
+  case 'choose':selectLevel(id);break;
+  case 'newgame':restart(id);break;
+  case 'manual':case 'play':manual();break;
+  case 'sources':case 'why':case 'profit':manual(action);break;
+  case 'limits':modal('为什么要报一个限价？',`<p>买电时，最高买价是你愿意付的上限。假如最高买价填 160 元，市场出清价为 120 元，满足成交条件时你按 120 元买入。</p><p>卖电时，最低卖价是你愿意接受的底价。假如卖价填 600 元，出清价只有 550 元，这笔就会落选。</p><div class="actions">${btn('why','体验边际出清','btn')}${btn('close','返回申报','btn primary')}</div>`);break;
+
+  case 'slot':case 'goto':
+    if(action==='goto')closeBox();
+    if(autoTimer)pause();
+    s.i=id;render();if(action==='goto')moveToGame();if(e.detail===0)$('hit').querySelectorAll('button')[id].focus({preventScroll:true});break;
+  case 'power':case 'qty':case 'price':tab=action;render(false);break;
+  case 'buy':case 'sell':{const next=action==='buy'?-1:1;if(next!==draft.dir){initDraft(next);ticket()}break}
+  case 'max':setAmount(draft.limit);break;
+  case 'more':case 'less':
+   if(b.dataset.for==='amount'){setAmount(round((draft.q||0)+delta))}
+   else{draft.bid=Math.max(0,Math.min(1000,Math.round((draft.bid||0)+delta*10)));$('bid').value=draft.bid;impact()}break;
+  case 'add':add();break;
+  case 'cancelorder':s.orders[s.i]=null;render();toast('已撤销本段申报');break;
+  case 'orders':ordersBox();break;
+  case 'clear':modal('清除全部计划',`<p>将撤销当前的 ${m.count} 笔申报，保留本局行情。</p><div class="actions">${btn('orders','返回','btn')}${btn('reset','确认清除','btn primary')}</div>`);break;
+  case 'reset':s.orders=Array(8).fill(null);s.i=d.focus;closeBox();render();break;
+  case 'submit':ordersBox(true);break;
+  case 'clearDA':clearDA();break;
+  case 'prepare':prepare();break;
+  case 'startRT':case 'backup':startRT(action==='backup');break;
+  case 'auto':autoRun();break;
+  case 'onestep':case 'skip':pause();advance(action==='skip');break;
+  case 'finish':finish();break;
+  case 'detail':detail(Number.isInteger(id)?id:s.i);break;
+  case 'quiz':quiz();break;
+  case 'answer':
+   if(s.answer===null){s.answer=id;updateRecord();render();if(id===s.quiz.correct)sound(true)}quiz();break;
+  case 'replay':replay();break;
+  case 'keep':case 'again':restart(s.l,s.seed,action==='keep');break;
+  case 'next':restart(s.l+1);break;
+  case 'random':restart(days.length);break;
+  case 'close':closeBox();break;
+ }
+});
+$('popup').addEventListener('click',e=>{if(e.target===$('popup')){let a=$('popup').getBoundingClientRect();if(e.clientX<a.left||e.clientX>a.right||e.clientY<a.top||e.clientY>a.bottom)closeBox()}});
+let resizeId;
+window.addEventListener('resize',()=>{clearTimeout(resizeId);resizeId=setTimeout(()=>{chart();drawStation(s.l,s.phase,s.progress)},75)});
+render();
+
+</script>
+</body></html>

@@ -1,0 +1,76 @@
+/* 单位速查和分时读数。小屏也保留文字入口，触控时直接读到所选时段的各项单位。 */
+#unitHelp{color:#9bcfff;white-space:nowrap;gap:4px}
+#unitHelp:before{content:'?';display:inline-grid;place-items:center;height:17px;width:17px;border:1.5px solid currentColor;border-radius:50%;font:bold 13px var(--mono)}
+.chart .legend{gap:6px 13px}
+.chart .legend :is(.unit,.flowUnit){gap:0;white-space:nowrap;font-size:13px}
+.chart .legend .unit{color:#bdd7f7}
+.chart .legend .flowUnit{color:#98d6c8}
+.chartReading{display:flex;align-items:center;flex-wrap:wrap;gap:5px 16px;margin-top:9px;border-top:1px solid var(--edge);padding-top:9px;font-size:13px;color:#a9bdd9;font-variant-numeric:tabular-nums}
+.chartReading:empty{display:none}
+.chartReading .readTime{font:600 14px var(--mono);color:var(--ink)}
+.chartReading span,.chartReading b{white-space:nowrap}
+.chartReading .flowRead{color:#c6e8e1}
+.chart .tooltip span{display:block}
+.chart .tooltip b{font-weight:600}
+.ordersWithUnits th{vertical-align:top}
+.ordersWithUnits th small{display:block;font-weight:400;font-size:12px;color:#9bb4d2;line-height:1.5;letter-spacing:0}
+.ordersWithUnits :is(td,th):first-child{position:sticky;left:0;z-index:1;background:#0e1c2e}
+.ordersWithUnits button{min-height:30px}
+.ticket .field .between,.ticket .box .row,.ticket .journal .row{flex-wrap:wrap;row-gap:3px}
+.ticket .field .small.muted{margin-left:auto}
+.ticket .box .row>b{white-space:nowrap}
+.pairedReadings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding-bottom:9px;border-bottom:1px solid #29425b;margin-bottom:6px}
+.pairedReadings>div+div{border-left:1px solid #29425b;padding-left:11px}
+.pairedReadings .row{display:block;min-height:0}
+.pairedReadings .row+.row{margin-top:8px}
+.pairedReadings .row b{display:block;font-size:15px;line-height:1.5}
+.pairedReadings .row>span{font-size:13px}
+#meritText .row{flex-wrap:wrap;gap:3px 8px;padding-block:4px}
+#meritText .row b{margin-left:auto}
+.unitExample{margin-top:14px;padding:16px;border:1px solid #2b475f;background:#0c1a2a;border-radius:10px}
+.unitExample .range{margin:15px 0 21px}
+.unitExample .between{font-size:15px}
+.unitExample .between b{font-size:16px}
+#unitResult{border-top:1px solid #2b455c;padding-top:11px;margin:7px 0 12px;display:grid;gap:9px}
+#unitResult>div{display:flex;flex-wrap:wrap;gap:3px 8px;justify-content:space-between;align-items:baseline}
+#unitResult span,.unitList dd{color:#b8cce1}
+#unitResult b{font-weight:500}
+#unitResult em{font-style:normal;font-weight:bold;color:var(--teal);white-space:nowrap}
+.unitList{margin:12px 0 0;line-height:1.6}
+.unitList div{display:grid;grid-template-columns:150px 1fr;padding:10px 0;border-bottom:1px solid #263a53;gap:10px}
+.unitList dt{font-weight:700;font-size:15px}
+.unitList dd{margin:0;font-size:14px}
+@media(max-width:980px){
+ nav{gap:15px}
+ .chart .legend{gap:5px 10px}
+ .chartReading{gap:4px 11px}
+}
+@media(max-width:820px){
+ .brand span{display:none}
+}
+@media(max-width:680px){
+ #unitHelp{font-size:13px}
+ #unitHelp:before{display:none}
+ .chart .legend :is(.unit,.flowUnit),.chartReading{font-size:12px}
+ .chartReading{gap:4px 10px;padding-top:7px}
+ .chart .legend{gap:4px 9px}
+ .chart .legend .unit{margin-left:0}
+ .chart .hit .fineOrder{font-size:10px;letter-spacing:-.55px}
+ .ordersWithUnits :is(td,th){padding:8px 7px}
+ .unitList div{display:block;padding:8px 0}
+ .unitList dt{margin-bottom:3px}
+ .unitExample{padding:12px}
+ #unitResult{font-size:14px}
+}
+@media(max-width:420px){
+ nav{gap:7px}
+ #mapHome span{display:none}
+ .pairedReadings .row b{font-size:13px}
+ .pairedReadings>div+div{padding-left:7px}
+ .pairedReadings{gap:5px}
+ .chart .hit .fineOrder{flex-direction:column;white-space:normal;word-break:break-all;line-height:1;letter-spacing:-.6px}
+}
+@media(max-width:346px){
+ .ticket .box .pairedReadings .row b{font-size:12px;white-space:normal}
+ .ticket .box:has(.pairedReadings){padding-inline:9px}
+}

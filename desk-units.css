@@ -1,0 +1,39 @@
+/* 交易日表头分两行，横向滚动时保留时段，金额、电量和单价分别标注。 */
+.deskColUnit{display:block;margin-top:3px;color:#9bb6d5;font-size:12px;line-height:1.35;font-weight:400}
+.deskTable th{vertical-align:middle;line-height:1.35}
+.deskTable tr>:first-child{position:sticky;left:0;z-index:1;box-shadow:1px 0 #2c4058}
+.deskTable td:first-child{background:var(--panel)}
+.deskTable .hasDelta td:first-child{background:#213445}
+.deskTable td:first-child button{min-height:26px}
+.deskTable td{font-variant-numeric:tabular-nums}
+
+/* 量、价和费用分别成组，允许在运算符处自然换行。 */
+.deskKey{margin-top:10px;color:#b6cce6;line-height:1.65}
+.deskValue{display:inline-block;white-space:nowrap;vertical-align:baseline}
+.deskValue>span{font:400 13px/1.4 "Microsoft YaHei UI","PingFang SC",sans-serif;color:inherit}
+.deskSub,.deskDiff{font-size:14px;line-height:1.7;color:#b5c8df}
+.deskDiff .deskValue{color:#e1ecff}
+.threeParts .part{display:flex;flex-direction:column}
+.threeParts .part .numeric{margin-top:auto;padding-top:9px;line-height:1.6;color:var(--color)}
+.deskBill .row{flex-wrap:wrap;gap:3px 10px;padding-block:4px}
+.deskBill .row b{margin-left:auto;text-align:right}
+.metric strong .metricUnit{font:400 13px/1.4 "Microsoft YaHei UI","PingFang SC",sans-serif;white-space:nowrap}
+.gridview .nodeRate,.gridview .cable small{display:block;font-size:13px;line-height:1.4;color:#c4d6ed;margin-bottom:4px}
+.deskGridMath{line-height:1.8}
+.deskPriceDiff{flex-wrap:wrap;gap:6px 14px}
+.deskPriceDiff b{white-space:nowrap}
+@media(max-width:760px){
+  .deskTable th,.deskTable td{padding:8px 7px}
+  .deskTable .deskColUnit{font-size:11px}
+  .deskTable td:first-child button{min-height:30px}
+  .threeParts .part .numeric{padding-top:5px}
+  .deskValue>span,.gridview .nodeRate,.gridview .cable small{font-size:12px}
+  .gridview .nodeWest,.gridview .nodeEast{font-size:13px}
+  .knob label b{display:inline-block;white-space:nowrap}
+}
+@media(max-width:380px){
+  .gapPair>div:first-child,.gapPair>div:nth-child(2){min-width:0}
+  .gapPair small{display:block;margin-top:3px}
+  #reports .metric strong .metricUnit{display:block;margin-top:3px}
+  .gridview .nodeWest,.gridview .nodeEast{font-size:12px}
+}

@@ -85,7 +85,7 @@ function render(reset=true){
  $('game').innerHTML=(s.phase===3?scoreHeader():'')+`<div class="board"><div class="left">
  <section class="panel chart"><div class="panelhead"><h2>${ic('chart',22,mint)}${s.phase===0?'市场行情':s.phase===1?'日前出清':s.phase===2?'实时行情':'全天行情'}</h2>
  <div class="switch">${btn('price',s.phase===0?'电价预测':'分时电价',tab==='price'?'on':'')}${s.phase>=2?btn('qty','电量对照',tab==='qty'?'on':''):''}${btn('power','供需预测',tab==='power'?'on':'')}</div></div>
- <div class="legend" id="legend"></div><div class="plot" id="plot"><svg id="lines" role="img" aria-label="电价与供需走势图"></svg><div class="hit" id="hit"></div><div class="tooltip" id="tooltip" hidden></div></div></section>
+ <div class="legend" id="legend"></div><div class="plot" id="plot"><svg id="lines" role="img" aria-label="电价与供需走势图"></svg><div class="hit" id="hit"></div><div class="tooltip" id="tooltip" hidden></div></div><div id="chartReading" class="chartReading" aria-live="polite"></div></section>
  <section class="coach">${traderAvatar()}<div class="words"><b>带教员 · 小满</b><p>${hint()}</p></div>${btn(s.phase===3?'forecastRead':'news',s.phase===3?'预测评价':'本关情报','ghost')}</section></div><section id="ticket" class="panel ticket ${s.phase===0?'plan':'journal'}"></section></div>`;
  if(s.phase===0)ticket();else journal();
  $('bottom').innerHTML=summary();quickIntel();displayExtra();
@@ -98,18 +98,18 @@ function hint(){
  if(s.phase===2){
    if(s.progress<0)return '交易计划已锁定。开始运行后，调度系统逐段执行，你可以暂停核对每笔电费。';
    const r=result.rows[s.i];if(s.i>s.progress)return '本段尚未运行，当前显示日前中标结果。';
-   if(r.delta)return `${r.event}。本段偏差为 ${pm(r.delta)} 兆瓦时，按实时价 ${r.real} 元结算 ${money(r.rt)}。`;
+   if(r.delta)return `${r.event}。本段偏差为 ${pm(r.delta)} 兆瓦时，按实时价 ${UnitView.tariff(r.real)} 结算，偏差电费为 ${money(r.rt)}。`;
    return r.win?'实际电量与日前中标量一致，实时偏差为零。实时价只结算电量差额。':'本段电站待机。观察实时电价与日前出清价之间的差异。';
  }
  if(s.phase===1){
    const r=result.rows[s.i];
-   if(!r.q&&r.cq)return `本段未申报，中标量为零。合约量 ${pm(r.cq)} 兆瓦时按合约价结算，日前差量 ${pm(r.dayQty)} 按日前价结算。`;
+   if(!r.q&&r.cq)return `本段未申报，中标量为零。合约量 ${pm(r.cq)} 兆瓦时按合约价结算，日前差量 ${pm(r.dayQty)} 兆瓦时按日前价结算。`;
    if(!r.q)return '选择有申报的时段，核对每笔报价为何中标或落选。';
    if(!r.pass)return `${r.why}。${r.q<0?'买价是你愿意付的最高价。提高买价可增加成交机会。':'卖价是你愿意接受的最低价。降低卖价可增加成交机会。'}`;
    if(!r.win&&r.q<0)return '电池里没有足够的可用容量。检查此前的放电是否落选。';
    if(!r.win)return '上一笔买电可能落选了。即使卖价满足条件，电池里也要有足够的电才能放电。';
-   if(r.cq)return `合约量 ${pm(r.cq)} 兆瓦时按 ${r.cp} 元计费，中标量与合约量的差额 ${pm(r.dayQty)} 兆瓦时按 ${r.price} 元计费。`;
-   return `你报了 ${r.bid} 元，实际按节点出清价 ${r.price} 元结算。报价决定是否接受这个价格。`;
+   if(r.cq)return `合约量 ${pm(r.cq)} 兆瓦时按 ${UnitView.tariff(r.cp)}计费，中标量与合约量的差额 ${pm(r.dayQty)} 兆瓦时按 ${UnitView.tariff(r.price)}计费。`;
+   return `你报了 ${UnitView.tariff(r.bid)}，实际按节点出清价 ${UnitView.tariff(r.price)}结算。报价决定是否接受这个价格。`;
  }
  if(tab==='power'){const h=forecastGrid(d,s.i);if(d.regional)return `广东净负荷 ${n(h.net)} 吉瓦，预计西电送入 ${n(h.flow)} 吉瓦，本地剩余需求 ${n(h.residual)} 吉瓦。点击顶部「西电东送」试算。`;return `预计负荷 ${h.load} 吉瓦，风光发电 ${h.renew} 吉瓦，剩余 ${h.net} 吉瓦需要其他电源供应。净负荷越高，越可能用到报价高的机组。`}
  if(m.err)return `${times[m.err.i]} 的计划${m.err.err}，选择该时段调整申报量。`;
@@ -128,19 +128,22 @@ function chart(){
  const el=$('plot');if(!el)return;
  const svg=$('lines'),isPrice=tab==='price',supply=d.f.map((p,i)=>forecastGrid(d,i));
  const top=25,wide=el.clientWidth,w=wide,short=w<490,tiny=w<385,lab=parseFloat(getComputedStyle(el).getPropertyValue('--label')),width=w-lab;
- const bottom=el.clientHeight-(short?62:67),ht=bottom-top,col=width/8;
+ const col=width/8;
  const x=i=>lab+(i+.5)*col;
  let plots;
  if(tab==='qty'){plots=quantityPlot(el,svg,w,lab,col,x,short)}else{
- svg.setAttribute('aria-label',isPrice?'八段电价走势':'用电负荷和风光出力预测');
+ svg.setAttribute('aria-label',isPrice?'八段电价走势，单位为元每兆瓦时':'用电负荷和风光出力预测，单位为吉瓦');
  let max=isPrice?Math.max(...myCurve(),...(s.phase?d.da:[]),...(s.phase>=2?d.rt.slice(0,s.progress+1):[])):Math.max(...supply.map(z=>z.load));
  let unit=isPrice?Math.max(100,Math.ceil((max+5)/400)*100):Math.ceil(max/40)*10;max=unit*4;
- const y=v=>bottom-v/max*ht;
  plots=!isPrice?[['用电负荷','#ffce66',supply.map(z=>z.load)],['风光发电','#56dfbd',supply.map(z=>z.renew)],['净负荷','#83b5ff',supply.map(z=>z.net)]]:
  [[s.forecast?'本次预测':'系统预测',s.phase?'#92a6c6':'#ffce66',myCurve()]];
  if(isPrice&&s.phase)plots.push(['日前价','#ffce66',d.da]);
  if(isPrice&&s.phase>1)plots.push(['实时价','#56dfbd',d.rt.slice(0,s.progress+1)]);
- $('legend').innerHTML=plots.map(([title,color],i)=>`<span><i style="color:${color}" class="key ${isPrice&&s.phase&&i===0?'dash':''}"></i>${title}</span>`).join('')+`<span class="unit">${isPrice?'元 / 兆瓦时':'吉瓦'}</span>`;
+ $('legend').innerHTML=plots.map(([title,color],i)=>`<span><i style="color:${color}" class="key ${isPrice&&s.phase&&i===0?'dash':''}"></i>${title}</span>`).join('')+`<span class="unit">${isPrice?'电价 · 元/兆瓦时':'功率 · 吉瓦'}</span>`+(m.count?'<span class="flowUnit">充放电量 · 兆瓦时</span>':'');
+ // 先排列图例和当前读数，再按剩余高度绘图，避免低价点覆盖时刻。
+ $('chartReading').innerHTML=UnitView.reading(tab,plots,s.i);
+ const bottom=el.clientHeight-(short?62:67),ht=bottom-top;
+ const y=v=>bottom-v/max*ht;
  let body='<defs><linearGradient id="area" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffbd45" stop-opacity=".25"/><stop offset="1" stop-color="#ff9c37" stop-opacity=".015"/></linearGradient></defs>';
  for(let j=0;j<=4;j++)body+=`<path d="M${lab},${y(j*unit)}H${w}" stroke="#304158" stroke-dasharray="${j?'4 4':'0'}"/><text x="${lab-(short?6:12)}" y="${y(j*unit)+4}" fill="#8ea2be" text-anchor="end" font-size="${short?11:13}">${j*unit}</text>`;
  body+=`<rect x="${x(s.i)-col*.44}" y="4" width="${col*.88}" height="${bottom-4}" rx="4" fill="#55e5bf" opacity=".077"/><path stroke="#56ddbd" opacity=".6" stroke-dasharray="4 4" d="M${x(s.i)},8V${bottom}"/>`;
@@ -165,16 +168,16 @@ function chart(){
  });
  svg.innerHTML=`<g font-family="Consolas, monospace">${body}</g>`;
  }
- $('hit').innerHTML=myCurve().map((v,i)=>{
-   const o=s.orders[i],r=result.rows[i],q=s.phase===0?o?.q:s.phase===1||i>s.progress?r.win:r.act;
-   const label=q?(q<0?'充':'放')+n(Math.abs(q)):o&&s.phase?(r.win?'限为零':'落选'):s.phase?'待机':'+';
-   return btn('slot',`<span>${tiny?times[i].slice(0,2)+'时':times[i]}</span><span class="order">${label}</span>`,(i===s.i?'chosen ':'')+(q?q<0?'in':'out':o?'miss':''),`data-id="${i}" aria-label="${period(i)}，预测价 ${v}，${label==='+'?'未申报':label}" aria-pressed="${i===s.i}"`);
+ $('hit').innerHTML=myCurve().map((_,i)=>{
+   const {q,label,detail}=UnitView.badge(i);
+   const readout=UnitView.metrics(tab,plots,i).map(v=>v.name+' '+v.value).join('，');
+   return btn('slot',`<span>${tiny?times[i].slice(0,2)+'时':times[i]}</span><span class="order${q&&label.length>3?' fineOrder':''}">${label}</span>`,(i===s.i?'chosen ':'')+(q?q<0?'in':'out':s.orders[i]?'miss':''),`data-id="${i}" aria-label="${period(i)}，${readout}，${detail}" aria-pressed="${i===s.i}"`);
  }).join('');
  $('hit').querySelectorAll('button').forEach((b,i)=>{
    b.onpointerenter=e=>{
      if(e.pointerType==='touch')return;
      const tip=$('tooltip');tip.hidden=false;
-     tip.innerHTML=`<b>${period(i)}</b><div class="meta">${s.i===i?'当前选中时段':'悬停预览 · 点击选中'}</div>`+plots.map(([name,color,pts])=>pts[i]!=null?`<div style="color:${color}">${name}　${pts[i]}</div>`:'').join('')+(tab!=='power'?'':`光伏 ${d.sun[i]}　风电 ${d.wind[i]}`);
+     tip.innerHTML=UnitView.reading(tab,plots,i,true);
      tip.style.left=Math.max(0,Math.min(w-tip.offsetWidth,i<4?x(i)+12:x(i)-tip.offsetWidth-12))+'px';
    };
    b.onpointerleave=()=>$('tooltip').hidden=true;
@@ -182,7 +185,7 @@ function chart(){
 }
 function stepper(id,val,unit,limit,step){
  const name=id==='amount'?'电量':'价格';
- return `<div class="step">${btn('less','−','',`data-for="${id}" aria-label="减少${name}"`)}<div class="entry"><input id="${id}" type="number" min="0" max="${limit}" step="${step}" value="${val}" aria-label="申报${name}"><small>${unit}</small></div>${btn('more','＋','',`data-for="${id}" aria-label="增加${name}"`)}</div>`;
+ return `<div class="step">${btn('less','−','',`data-for="${id}" aria-label="减少${name}"`)}<div class="entry"><input id="${id}" type="number" min="0" max="${limit}" step="${step}" value="${val}" aria-label="申报${name}，单位为${unit}"><small>${unit}</small></div>${btn('more','＋','',`data-for="${id}" aria-label="增加${name}"`)}</div>`;
 }
 function ticket(){
  const {dir,q,bid,limit}=draft,buy=dir<0,old=s.orders[s.i];
@@ -190,8 +193,8 @@ function ticket(){
  <div class="dirs">${btn('buy',ic('buy',18)+'充电买入','buy '+(buy?'on':''),`aria-pressed="${buy}"`)}${btn('sell',ic('sell',18)+'放电卖出','sell '+(buy?'':'on'),`aria-pressed="${!buy}"`)}</div>
  <div class="field"><div class="between"><label for="amount">申报电量</label>${btn('max',`最多${buy?'买':'卖'} ${n(limit)} 兆瓦时`,'small '+(buy?'teal':'gold'))}</div>
  ${stepper('amount',q,'兆瓦时',limit,.1)}
- <input type="range" aria-label="快速选择申报电量" id="range" min="0" max="${limit}" value="${q}" step=".1" class="range" style="--accent:var(--${buy?'teal':'gold'});--pct:${limit?q/limit*100:0}%" ${limit?'':'disabled'}></div>
- <div class="field"><div class="between"><div class="align"><label for="bid">${buy?'最高买价':'最低卖价'}</label>${btn('limits','?','help','aria-label="什么是申报价格"')}</div><span class="small muted">预测价 <b class="gold mono">${userPx(s.i)}</b></span></div>${stepper('bid',bid,'元/兆瓦时',1000,1)}</div>
+ <input type="range" aria-label="快速选择申报电量，单位为兆瓦时" id="range" min="0" max="${limit}" value="${q}" step=".1" class="range" style="--accent:var(--${buy?'teal':'gold'});--pct:${limit?q/limit*100:0}%" ${limit?'':'disabled'}></div>
+ <div class="field"><div class="between"><div class="align"><label for="bid">${buy?'最高买价':'最低卖价'}</label>${btn('limits','?','help','aria-label="什么是申报价格"')}</div><span class="small muted">预测价 <b class="gold mono">${UnitView.tariff(userPx(s.i))}</b></span></div>${stepper('bid',bid,'元/兆瓦时',1000,1)}</div>
  <div class="note" id="impact" aria-live="polite"></div>
  <div class="actions">${old?btn('cancelorder','撤销','btn'):''}${btn('add',(old?ic('check')+'更新计划':ic('plus')+'加入计划'),'btn primary','id="add"')}</div>`;
  impact();
@@ -204,7 +207,7 @@ function impact(){
  let warn=!limit?(buy?'可用容量不足，请选择放电或其他时段。':'余电不足 0.1 兆瓦时，请先在更早时段充电。'):
  !Number.isFinite(q)||q<=0?'请填写大于零的申报电量。':q>limit?`本时段最多${buy?'买入':'卖出'} ${n(limit)} 兆瓦时。`:
  Math.abs(q*10-Math.round(q*10))>1e-5?'电量最多保留一位小数。':
- !Number.isInteger(bid)||bid<0||bid>1000?'报价范围为 0～1,000 元，请填写整数。':'';
+ !Number.isInteger(bid)||bid<0||bid>1000?'报价范围为 0～1,000 元/兆瓦时，请填写整数。':'';
  $('add').disabled=!!warn;
 const atRisk=buy?bid<p:bid>p;
  if(warn){$('impact').innerHTML=`<span class="red">${warn}</span>`;return}
@@ -260,12 +263,12 @@ function journal(){
  const r=result.rows[s.i],ready=canSeeReal(s.i);
  let content=`<div class="panelhead"><h2>${ic(s.phase===1?'list':s.phase===2?'signal':'calc',21,'var(--teal)')}${s.phase===1?'中标详情':s.phase===2?'调度执行':'逐笔核算'}</h2><span class="period">${period(s.i)}</span></div>`;
  if(!ready){
-  content+=`<div class="box">${row('你的申报',r.q?`${r.q<0?'买入':'卖出'} ${n(Math.abs(r.q))} 兆瓦时`:'未申报')}${row('申报限价',r.q?n(r.bid)+' 元':'—')}${row('日前出清价',n(r.price)+' 元','gold')}${row('中标电量',`${pm(r.win)} 兆瓦时`,r.q&&!r.win?'red':'teal')}</div>
+  content+=`<div class="box">${row('你的申报',r.q?`${r.q<0?'买入':'卖出'} ${n(Math.abs(r.q))} 兆瓦时`:'未申报')}${row('申报限价',r.q?UnitView.tariff(r.bid):'—')}${row('日前出清价',UnitView.tariff(r.price),'gold')}${row('中标电量',`${pm(r.win)} 兆瓦时`,r.q&&!r.win?'red':'teal')}</div>
   <div class="between"><span class="flag" style="${r.q&&!r.win?'color:var(--red);background:#412d36':''}">${r.why}</span><span class="small muted">计划余电 ${n(r.soc)} 兆瓦时</span></div>
   <div>${row('中长期合约电费',money(r.long))}${row('日前偏差电费',money(r.dayDiff))}<div class="line">${row('前两项合计',money(r.da),cls(r.da))}</div></div>
-  <div class="note">${r.cq?`合约量 ${pm(r.cq)} 兆瓦时，日前差量为 ${pm(r.dayQty)} 兆瓦时。`:`本段无合约，日前偏差电费为 ${pm(r.win)} × ${r.price} ＝ ${n(r.da)} 元。`}</div>`;
+  <div class="note">${r.cq?`合约量 ${pm(r.cq)} 兆瓦时，日前差量为 ${pm(r.dayQty)} 兆瓦时。`:`本段无合约，日前偏差电费为 ${pm(r.win)} 兆瓦时 × ${UnitView.tariff(r.price)} ＝ ${n(r.da)} 元。`}</div>`;
  }else{
-  content+=`<div class="box">${row('日前价 / 实时价',`${n(r.price)} / ${n(r.real)} 元`,'gold')}${row('日前中标量 / 实际量',`${pm(r.win)} / ${pm(r.act)} 兆瓦时`)}${row('实时偏差量',pm(r.delta)+' 兆瓦时','teal')}${row('段末余电',n(r.actual)+' 兆瓦时')}</div>
+  content+=`<div class="box"><div class="pairedReadings"><div>${row('日前价',UnitView.tariff(r.price),'gold')}${row('日前中标量',pm(r.win)+' 兆瓦时')}</div><div>${row('实时价',UnitView.tariff(r.real),'teal')}${row('实际执行量',pm(r.act)+' 兆瓦时')}</div></div>${row('实时偏差量',pm(r.delta)+' 兆瓦时','teal')}${row('段末余电',n(r.actual)+' 兆瓦时')}</div>
   <div>${row('中长期合约电费',money(r.long),'blue')}${row('日前偏差电费',money(r.dayDiff),'gold')}${row('实时偏差电费',money(r.rt),'teal')}${row('放电磨损',money(-r.cost))}<div class="line">${row('本段净收益',money(r.cash),cls(r.cash))}</div></div>
   <div class="note">${r.event?`${r.event}。`:''}${gapExplanation(r)}</div>`;
  }
@@ -280,13 +283,13 @@ function orderTable(){
    if(!r.q&&!r.cq)return '';
    return `<tr><td>${btn('goto',times[i],'',`data-id="${i}"`)}</td>${contractCount()?`<td>${pm(r.cq)}</td><td>${r.cq?r.cp:"—"}</td>`:""}<td class="${r.q<0?'teal':'gold'}">${r.q?(r.q<0?'买 ':'卖 ')+n(Math.abs(r.q)):'无申报'}</td><td>${r.bid??'—'}</td><td>${userPx(i)}</td>${pending?`<td>${n(m.rows[i].soc)}</td><td>${money(m.rows[i].cash)}</td>`:`<td>${r.price}</td><td>${pm(r.win)}</td><td>${r.why}</td>`}</tr>`;
  }).join('');
- return `<div class="twrap"><table><thead><tr><th>时段</th>${contractCount()?'<th>合约量</th><th>合约价</th>':''}<th>申报量</th><th>限价</th><th>预测价</th>${pending?'<th>段末余电</th><th>预计净额</th>':'<th>出清价</th><th>中标量</th><th>结果</th>'}</tr></thead><tbody>${rows}</tbody></table></div>`;
+ return `<div class="twrap"><table class="ordersWithUnits"><thead><tr>${UnitView.headers(contractCount(),pending)}</tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 function ordersBox(submit=false){
  const pending=!s.phase,atRisk=s.orders.filter((o,i)=>o&&(o.q<0?o.bid<userPx(i):o.bid>userPx(i))).length;
  const notes=[m.soc>0?'期末库存不折现，考虑在后续时段卖出。':'',atRisk?`有 ${atRisk} 笔限价按预测价可能落选。`:'',m.err?`${times[m.err.i]} ${m.err.err}，请调整电量。`:''].filter(Boolean);
  modal(submit?'确认日前申报':pending?'申报计划':'日前中标结果',!m.count&&!contractCount()?`<p>还没有加入计划的申报。选择 12 时，在申报面板设置买入电量与最高买价。</p><div class="actions">${btn('close','返回申报','btn primary')}</div>`:
- `${!m.count&&contractCount()?'<div class="notice">尚未申报。以下合约仍需结算，当前每段中标量按 0 估计。合约量 ×（合约价 − 预测价）构成此时的预估电费。</div>':''}<p>${pending?'点击时间可编辑对应申报。估算假设每笔都按预测价成交，已计入合约与放电磨损。':'点击时间查看结果。充电量为负，放电量为正。'}</p>${orderTable()}<div class="meta">电量单位为兆瓦时，电价单位为元/兆瓦时，金额单位为元。</div>
+ `${!m.count&&contractCount()?'<div class="notice">尚未申报。以下合约仍需结算，当前每段中标量按 0 兆瓦时估计。合约量 ×（合约价 − 预测价）构成此时的预估电费。</div>':''}<p>${pending?'点击时间可编辑对应申报。估算假设每笔都按预测价成交，已计入合约与放电磨损。':'点击时间查看结果。充电量为负，放电量为正。'}</p>${orderTable()}
  ${pending&&notes.length?`<div class="notice">${notes.join(' ')}</div>`:''}
  <div class="box">${pending?row('预计净收益',m.err?'待校正':money(m.net),cls(m.net))+row('预计期末电量',n(m.soc)+' 兆瓦时'):row('合约与日前合计',money(result.da),cls(result.da))+row('日前期末电量',n(result.soc)+' 兆瓦时')}</div>
  ${submit?'<p style="margin-top:14px">提交后，当前预测与本局报价一起锁定。市场将公布各时段的出清价。</p>':''}
@@ -322,14 +325,14 @@ function getQuiz(){
  const first=result.rows.find(r=>r.win&&r.price!==r.bid);
  if(s.l===0&&first){
    const a=[first.bid,first.price,first.real];if(new Set(a).size===3)
-   return {q:`${times[first.i]} 的中标电量，日前电费按哪个价格计算？`,options:a.map(p=>`${p} 元/兆瓦时`),correct:1,why:`申报价 ${first.bid} 元决定是否接受交易。日前中标量按照节点出清价 ${first.price} 元计费。实时价 ${first.real} 元只用于偏差部分。`};
+   return {q:`${times[first.i]} 的中标电量，日前电费按哪个价格计算？`,options:a.map(p=>`${p} 元/兆瓦时`),correct:1,why:`申报价 ${UnitView.tariff(first.bid)}决定是否接受交易。日前中标量按照节点出清价 ${UnitView.tariff(first.price)}计费。实时价 ${UnitView.tariff(first.real)}只用于偏差部分。`};
  }
  const shortfall=result.rows.find(r=>r.delta<0);
- if(shortfall)return {q:`${times[shortfall.i]} 日前中标放电 ${n(shortfall.win)} 兆瓦时，实放 ${n(shortfall.act)} 兆瓦时，实时价 ${shortfall.real} 元。偏差电费为多少？`,
+ if(shortfall)return {q:`${times[shortfall.i]} 日前中标放电 ${n(shortfall.win)} 兆瓦时，实放 ${n(shortfall.act)} 兆瓦时，实时价 ${UnitView.tariff(shortfall.real)}。偏差电费为多少？`,
  options:[`增加 ${money(-shortfall.rt)}`,'没有变化',`扣回 ${money(-shortfall.rt)}`],correct:2,why:`实际少送 ${n(-shortfall.delta)} 兆瓦时，按实时价格扣回 ${money(-shortfall.rt)}。这里单独计算偏差电费，尚未考虑磨损。`};
- if(s.l===1)return {q:'午间最高买价为 175 元，当段日前出清价为 295 元。这笔充电申报会怎样？',options:['未中标','按 175 元买电','按 295 元买电'],correct:0,why:'最高买价规定了可以接受的价格上限。295 元超过了 175 元，因此该笔落选。'};
- if(s.l>=2)return {q:'假设本时段没有合约，日前中标放电 10 兆瓦时，实际放电 8 兆瓦时，实时价 600 元。偏差电费是多少？',options:['增加 1,200 元','扣回 1,200 元','扣回 6,000 元'],correct:1,why:'偏差为 8 − 10 ＝ −2 兆瓦时，按实时价计得 −1,200 元。'};
- return {q:'按本局 90% 的充电效率，买入 20 兆瓦时，最多可以卖出多少？',options:['18 兆瓦时','20 兆瓦时','22 兆瓦时'],correct:0,why:'20 × 90% ＝ 18 兆瓦时，另外 2 兆瓦时是充电损耗。'};
+ if(s.l===1)return {q:'午间最高买价为 175 元/兆瓦时，当段日前出清价为 295 元/兆瓦时。这笔充电申报会怎样？',options:['未中标','按 175 元/兆瓦时买电','按 295 元/兆瓦时买电'],correct:0,why:'最高买价规定了可以接受的价格上限。295 元/兆瓦时超过了 175 元/兆瓦时，因此该笔落选。'};
+ if(s.l>=2)return {q:'假设本时段没有合约，日前中标放电 10 兆瓦时，实际放电 8 兆瓦时，实时价 600 元/兆瓦时。偏差电费是多少？',options:['增加 1,200 元','扣回 1,200 元','扣回 6,000 元'],correct:1,why:'偏差电量为 8 兆瓦时 − 10 兆瓦时 ＝ −2 兆瓦时。按 600 元/兆瓦时结算，偏差电费为 −1,200 元。'};
+ return {q:'按本局 90% 的充电效率，买入 20 兆瓦时，最多可以卖出多少？',options:['18 兆瓦时','20 兆瓦时','22 兆瓦时'],correct:0,why:'20 兆瓦时 × 90% ＝ 18 兆瓦时，另外 2 兆瓦时是充电损耗。'};
 }
 function quiz(){
  if(!s.quiz)s.quiz=getQuiz();
@@ -357,7 +360,7 @@ function scoreHeader(){
 }
 function reviewText(){
  const fail=result.rows.find(r=>r.q&&!r.pass);
- if(fail)return `${times[fail.i]} ${fail.why}，出清价 ${fail.price} 元。试着${fail.q<0?'提高最高买价，或在凌晨提前买电':'调低最低卖价，避免错过放电机会'}。`;
+ if(fail)return `${times[fail.i]} ${fail.why}，出清价 ${UnitView.tariff(fail.price)}。试着${fail.q<0?'提高最高买价，或在凌晨提前买电':'调低最低卖价，避免错过放电机会'}。`;
  if(result.actual>0)return `期末剩余 ${n(result.actual)} 兆瓦时，没有折算收益。关注剩余容量，试着将部分放电安排到 21 时。`;
  if(result.net<d.target&&s.l===2)return '试试凌晨充电、早高峰放电，再做午间到晚峰的第二轮交易。也可以将晚峰电量分到 18 时和 21 时。';
  if(result.net<d.target&&d.regional)return d.lesson;
@@ -385,13 +388,13 @@ function manual(page='play'){
  <h3>预测员与交易员</h3><p>顶部「填写预测」让你逐段判断本站日前价格，未调整的时段沿用系统预测。填写预测不会替你申报。限价决定能否接受市场价格。日终「预测评价」分开报告预测误差、自动排程对照和实际盈亏。点击「本关情报」随时查看天气和已公布的站内限制。</p><h3>第二章怎么玩？</h3><p>轻松模式先猜谁定价，揭晓后动手试一次。猜错也能继续。最后一关可以加入报价。挑战模式从第 10 关起就能自己报量报价，提交后公布实际供需。开局已备好 27 兆瓦时，仅比较这 3 小时内的售电收入与磨损。</p><h3>交易日如何计分？</h3><p>净收益大于零、达到关卡目标、答对本局考题各得一颗星。关卡可以自由选择，支持同一行情重玩。进度保存在当前浏览器中。</p>`;
  const price=`<h3>电价是怎么来的？</h3><p>先用用电负荷减去风电、光伏出力，得到本局的净负荷。其他供电条件相同时，净负荷增加，可能需要调用报价更高的机组。</p>
  <h3>试试边际出清</h3><p>假设没有输电约束和网损，三组机组按报价从低到高供应。拖动滑块，观察满足最后 1 兆瓦需求的机组。</p>
- <div class="box"><div class="between">用电需求 <strong id="demand"></strong></div><input type="range" id="merit" class="range" aria-label="用电需求" min="5" max="100" step="5" value="65" style="--accent:var(--teal);--pct:63%"><div id="meritText"></div></div>
+ <div class="box"><div class="between">用电需求 <strong id="demand"></strong></div><input type="range" id="merit" class="range" aria-label="用电需求，单位为兆瓦" min="5" max="100" step="5" value="65" style="--accent:var(--teal);--pct:63%"><div id="meritText"></div></div>
  <h3>什么是节点电价？</h3><p>可理解为某一位置在这一刻多用一单位电，系统为满足它而增加的成本。输电受限时，不同地点的价格可能不同。本局电站只使用所在节点的价格。</p>
  <h3>储能怎样申报？</h3><p>买入申报填最高愿付价，出清价低于或等于它才有机会成交。卖出申报填最低接受价，出清价达到或超过它才有机会成交。可用电量和容量也会限制实际中标量。</p>`;
  const accounting=`<div class="between"><strong>晚峰为什么有价差却没有偏差电费？</strong>${btn('sampleCase','晚峰试算','btn slim primary')}</div><h3>电量和功率</h3><p>功率为 10 兆瓦的电站连续运行 3 小时，最多交换 30 兆瓦时电量。1 兆瓦时等于 1,000 度电。本局电池可用容量 30 兆瓦时，损耗全部在充电端计算，充入 10 兆瓦时增加 9 兆瓦时可用电量。</p>
  <h3>预计收益与实际结算</h3><p>预计净收益假设申报量全额按预测价成交，计入固定合约和每放电 1 兆瓦时 20 元的磨损。真实成交情况要等市场出清后才能看到。</p>
  <div class="box">中长期电费 ＝ 合约量 × 合约价<br>日前偏差电费 ＝（日前中标量 − 合约量）× 日前出清价<br>实时偏差电费 ＝（实际量 − 日前中标量）× 实时价<br>净收益 ＝ 中长期电费 ＋ 日前偏差电费 ＋ 实时偏差电费 − 放电磨损 − 备用费用</div>
- <h3>为什么少发电还要扣钱？</h3><p>假设日前中标放电 10 兆瓦时，日前价 400 元，计入 4,000 元。若实际只放出 8 兆瓦时，实时价 600 元，则偏差电费为 −1,200 元。两项合计 2,800 元，扣除 160 元磨损后剩余 2,640 元。</p><p>买电量记负，卖电量记正。实际执行量与日前中标量一致时，实时偏差电费为零，日前偏差仍取决于合约量。期末库存单列，本局只计算当日现金收支和设定成本。</p>`;
+ <h3>为什么少发电还要扣钱？</h3><p>假设日前中标放电 10 兆瓦时，日前价 400 元/兆瓦时，计入 4,000 元。若实际只放出 8 兆瓦时，实时价 600 元/兆瓦时，则偏差电费为 −1,200 元。两项合计 2,800 元，扣除 160 元磨损后剩余 2,640 元。</p><p>买电量记负，卖电量记正。实际执行量与日前中标量一致时，实时偏差电费为零，日前偏差仍取决于合约量。期末库存单列，本局只计算当日现金收支和设定成本。</p>`;
  const sources=`<h3>教学模型的范围</h3><p>本游戏借鉴广东独立储能参与现货交易的流程。场站、天气、负荷、电价及费用均为虚构数据。仅供学习，不连接真实市场。</p>
  <h3>第 1～9 关及自由值班</h3><p>一天压缩为 8 个三小时时段，每段允许一个方向、一笔限价申报，报价范围为 0～1,000 元/兆瓦时。系统按预设节点价格、报价条件与电量约束顺序判断成交，储能站不影响价格。前三关电价由关卡设定。第四关起，两地边际报价和西电东送通道共同决定本站电价。使用无网损、单向输电的两节点模型。</p>
  <p>真实市场可涉及分段报价、96 点计划、网络安全约束和跨时段优化。游戏略去这些计算及整点荷电约束。实时执行由模拟调度与设备事件决定，备用冷却是练习风险决策的虚构选项。</p>
@@ -409,11 +412,12 @@ function merit(){
  $('demand').textContent=load+' 兆瓦';$('merit').style.setProperty('--pct',(load-5)/95*100+'%');
  $('meritText').innerHTML=[['光伏',40,10,0],['煤电',40,400,40],['燃气',20,780,80]].map(([name,cap,p,base])=>{
   const used=Math.min(cap,Math.max(0,load-base));
-  return row(name+' · 报价 '+p+' 元',`中标 ${used} / ${cap} 兆瓦`,p===price?'gold':'');
- }).join('')+`<div class="line">边际机组为 <b class="gold">${price===10?'光伏':price===400?'煤电':'燃气'}</b>，同一节点中标电量统一按 <b class="gold">${price} 元/兆瓦时</b> 计费。<br>光伏按此功率运行 1 小时可获得 ${money(Math.min(load,40)*price)}。</div>`;
+  return row(name+' · '+UnitView.tariff(p),`中标 ${used} / 可供 ${cap} 兆瓦`,p===price?'gold':'');
+ }).join('')+`<div class="line">边际机组为 <b class="gold">${price===10?'光伏':price===400?'煤电':'燃气'}</b>，同一节点中标电量统一按 <b class="gold">${price} 元/兆瓦时</b> 计费。<br>光伏以 ${Math.min(load,40)} 兆瓦运行 1 小时，发电量为 ${Math.min(load,40)} 兆瓦时，售电费为 ${money(Math.min(load,40)*price)}。</div>`;
 }
 document.addEventListener('input',e=>{
  const t=e.target;
+ if(t.id==='demoMW'||t.id==='demoTariff'){UnitView.demo();return}
  if(t.id==='merit'){merit();return}
  if(t.id==='range'){setAmount(+t.value);return}
  if(t.id==='amount'){draft.q=t.valueAsNumber;$('range').value=t.value;$('range').style.setProperty('--pct',(draft.limit?Math.min(100,+$('range').value/draft.limit*100):0)+'%');impact()}
@@ -425,12 +429,12 @@ document.addEventListener('click',e=>{
  if(School.action(action,b,id)||DayGuide.action(action,b,id)||extraStep(action,b,id))return;
  switch(action){
   case 'audio':data.sound=!data.sound;save();audioIcon();sound();toast(data.sound?'音效已开启':'音效已关闭');break;
-
+  case 'units':UnitView.show();break;
   case 'choose':selectLevel(id);break;
   case 'newgame':restart(id);break;
   case 'manual':case 'play':manual();break;
   case 'sources':case 'why':case 'profit':manual(action);break;
-  case 'limits':modal('为什么要报一个限价？',`<p>买电时，最高买价是你愿意付的上限。假如最高买价填 160 元，市场出清价为 120 元，满足成交条件时你按 120 元买入。</p><p>卖电时，最低卖价是你愿意接受的底价。假如卖价填 600 元，出清价只有 550 元，这笔就会落选。</p><div class="actions">${btn('why','体验边际出清','btn')}${btn('close','返回申报','btn primary')}</div>`);break;
+  case 'limits':modal('为什么要报一个限价？',`<p>买电时，最高买价是你愿意付的上限。假如最高买价填 160 元/兆瓦时，市场出清价为 120 元/兆瓦时，满足成交条件时你按 120 元/兆瓦时买入。</p><p>卖电时，最低卖价是你愿意接受的底价。假如卖价填 600 元/兆瓦时，出清价只有 550 元/兆瓦时，这笔就会落选。</p><div class="actions">${btn('why','体验边际出清','btn')}${btn('close','返回申报','btn primary')}</div>`);break;
 
   case 'slot':case 'goto':
     if(action==='goto')closeBox();

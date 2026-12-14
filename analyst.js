@@ -120,7 +120,7 @@ const Analyst=(()=>{
       // 并列供需变化只提供核对线索，不能把单一变量当作价差的唯一原因。
       const c=choose(changes.filter(v=>v.change*v.dir*r.error<0),v=>Math.abs(v.change));
       if(c)return `该段${c.name}比系统预报${c.change>0?'高':'低'} ${num(Math.abs(c.change))} 吉瓦。下次${c.check}。`;
-      return '复核两地净负荷、可送电量和通道余量，尤其关注边际机组切换。';
+      return '复核两地净负荷、可送功率和通道余量，看看负责补足最后缺口的机组是否发生变化。';
     }
     if((d.sun?.[i]||0)>=20)return `下次按光伏${r.error<0?'减发':'增发'}再算一遍净负荷，观察这个时段的电价变化。`;
     if(i===6||i===7)return '复核晚峰用电和光伏退出时间，再估算卖电收入。';
@@ -135,8 +135,8 @@ const Analyst=(()=>{
     if(!r.absError)accuracy='各时段预测都与日前价一致。下次选一组随机行情，检验新情境下的判断。';
     else {
       const label=a.worstIndices.length>1?`有 ${a.worstIndices.length} 段误差并列最大。以 ${slot(r.i)} 为例，`:`${slot(r.i)} 误差最大，`;
-      const revert=a.changed&&r.absError>Math.abs(r.baseError)?`系统原报 ${num(r.base)} 元，复查这次调整的依据。`:'';
-      accuracy=`${label}预测 ${num(r.forecast)} 元，日前价 ${num(r.actual)} 元，${r.error>0?'高估':'低估'} ${num(r.absError)} 元/兆瓦时。${revert||condition(d,r)}`;
+      const revert=a.changed&&r.absError>Math.abs(r.baseError)?`系统原预测为 ${num(r.base)} 元/兆瓦时，复查这次调整的依据。`:'';
+      accuracy=`${label}预测价 ${num(r.forecast)} 元/兆瓦时，日前价 ${num(r.actual)} 元/兆瓦时，${r.error>0?'高估':'低估'} ${num(r.absError)} 元/兆瓦时。${revert||condition(d,r)}`;
     }
     let strategy;
     if(ref.gap>0){
@@ -155,13 +155,13 @@ const Analyst=(()=>{
     let execution;
     if(missed){
       const t=missed, bid=orders[t.i].bid;
-      execution=`${slot(t.i)} ${t.q<0?'最高买价':'最低卖价'} ${num(bid)} 元，${t.q<0?'低于':'高于'}日前价 ${num(t.price)} 元，申报落选。复盘时只调这笔限价，比较后续余电。`;
+      execution=`${slot(t.i)} ${t.q<0?'最高买价':'最低卖价'} ${num(bid)} 元/兆瓦时，${t.q<0?'低于':'高于'}日前价 ${num(t.price)} 元/兆瓦时，申报落选。复盘时只调整这笔限价，比较后续余电。`;
     }else if(short){
       const t=short;
-      execution=`${slot(t.i)} ${t.event||'实际量与中标量有差额'}，实时偏差电费 ${num(t.rt)} 元。核查设备可用功率及此前各段的余电。`;
+      execution=`${slot(t.i)} ${t.event||'实际量与中标量有差额'}。偏差电量 ${num(t.delta)} 兆瓦时，按实时价 ${num(t.real)} 元/兆瓦时计算，实时偏差电费为 ${num(t.rt)} 元。核查设备可用功率及此前各段的余电。`;
     }else if(equal){
       const t=equal;
-      execution=`${slot(t.i)} 日前价 ${num(t.price)} 元，实时价 ${num(t.real)} 元。中标和实测均为 ${num(t.win)} 兆瓦时，实时偏差电费为零。`;
+      execution=`${slot(t.i)} 日前价 ${num(t.price)} 元/兆瓦时，实时价 ${num(t.real)} 元/兆瓦时。中标和实际电量均为 ${num(t.win)} 兆瓦时，实时偏差电费为 0 元。`;
     }else execution='本局没有中标量，无法从成交收益判断预测效果。可先配对一笔低价充电与稍后高价放电。';
     return {verdict,tips:[accuracy,strategy,execution]};
   }

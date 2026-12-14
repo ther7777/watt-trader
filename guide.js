@@ -92,7 +92,7 @@ const DayGuide = (() => {
     const ready = canSeeReal(s.i);
     const tip = document.querySelector('#game .coach p');
     if (s.phase === 1 && r.q && r.win === r.q && !r.cq) {
-      tip.textContent = '你的限价是 ' + n(r.bid) + ' 元，成交按市场价 ' + n(r.price) + ' 元计算。接着进入实时运行，看看电站能否照计划执行。';
+      tip.textContent = '你的限价为 ' + n(r.bid) + ' 元/兆瓦时，实际按日前价 ' + n(r.price) + ' 元/兆瓦时成交。进入实时运行，看看电站能否按计划执行。';
     } else if (s.phase === 2 && s.progress === 7) {
       tip.textContent = '全天运行结束。点「查看结算单」，核对买电支出、卖电收入和设备费用。';
     } else if (s.phase === 3) {
@@ -103,7 +103,7 @@ const DayGuide = (() => {
       } else if (changed) {
         tip.innerHTML = slot(changed.i) + ' ' + changed.event + '。' + '实际量与中标量相差 ' + n(Math.abs(changed.delta)) + ' 兆瓦时，点时间核对这笔电费。';
       } else if (!contractCount()) {
-        tip.textContent = '今天按中标电量执行，实时偏差电费为零。即使实时价变了，也只对多送或少送的电量计费。';
+        tip.textContent = '今天实际电量与中标电量相同。偏差电量为 0 兆瓦时，所以即使实时价有变化，实时偏差电费也为 0 元。';
       }
     }
     // 无合约时，逐笔卡只展示实际用到的费用。完整三项公式保留在下方。
@@ -115,7 +115,7 @@ const DayGuide = (() => {
             '<div class="line">' + row('本段净收益', money(r.cash), cls(r.cash)) + '</div>'
           : '');
         if (!ready) $('ticket').querySelector('.note').textContent =
-          r.win ? pm(r.win) + ' 兆瓦时 × ' + n(r.price) + ' 元/兆瓦时 ＝ ' + n(r.da) + ' 元。' : '本段没有中标电量，日前电费为零。';
+          r.win ? pm(r.win) + ' 兆瓦时 × ' + n(r.price) + ' 元/兆瓦时 ＝ ' + n(r.da) + ' 元。' : '本段中标电量为 0 兆瓦时，日前电费为 0 元。';
       }
     }
   }

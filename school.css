@@ -26,13 +26,17 @@ body{font-family:"Microsoft YaHei UI","PingFang SC","Microsoft YaHei","Noto Sans
 .resumeList{flex-wrap:wrap;gap:12px}
 .routeTabs{width:100%;margin-bottom:12px}.routeTabs button{flex:1;min-height:38px}
 .labScene .vista{height:clamp(135px,12vw,180px)}
+.mobilePeriod{display:none}
 .labBoard{grid-template-columns:minmax(0,1.8fr) minmax(328px,1fr)}
 .labBoard .left{min-width:0}
 #auctionPlot{flex:1;display:flex;flex-direction:column;gap:6px}
 .need{color:#bed0e6;font-size:15px;gap:7px}.need b{color:var(--teal);font:bold 22px var(--mono)}
 .orderHint,.experimentNote,.subline{color:#b0c2db;font-size:14px;line-height:1.65}
-.orderHint{margin-bottom:7px}
-.sourceLine{display:grid;grid-template-columns:minmax(136px,1.1fr) 52px 2.2fr 125px;align-items:center;gap:16px;min-height:47px;padding:8px 11px;border-radius:5px;background:#0e1a2d}
+.orderHint{margin-bottom:2px}
+.sourceLine.labels small{display:block;font-size:12px;white-space:nowrap;color:#9fb4cf}
+#auctionPlot .panelhead{flex-wrap:wrap}
+.awarded,.sourceBid,.marketResult strong small{white-space:nowrap}
+.sourceLine{display:grid;grid-template-columns:minmax(136px,1.1fr) 72px 2.2fr 116px;align-items:center;gap:16px;min-height:47px;padding:8px 11px;border-radius:5px;background:#0e1a2d}
 .sourceLine.labels{background:none;color:var(--muted);font-size:13px;min-height:23px;padding-block:2px}
 .sourceLine>:last-child,.sourceLine>:nth-child(2){text-align:right}
 .sourceLine.setsPrice{background:linear-gradient(90deg,#453924,#2c2b2a);box-shadow:inset 3px 0 var(--gold)}
@@ -57,20 +61,29 @@ body{font-family:"Microsoft YaHei UI","PingFang SC","Microsoft YaHei","Noto Sans
 .labTools{margin-top:4px;gap:7px}.labTools .ghost{display:inline-flex;align-items:center;gap:4px;min-height:34px;color:var(--teal)}
 .choiceDesk{display:flex;flex-direction:column;gap:14px}
 .choiceDesk .answers{display:grid;gap:10px}
-.choiceDesk .option{min-height:48px;gap:11px}
+.choiceDesk .option{min-height:48px;gap:8px;padding-inline:12px;flex-wrap:wrap}
+.choiceDesk .option b,.choiceDesk .option span{white-space:nowrap}
 .choiceDesk .option span{margin-left:auto;color:#bed0e8;font-size:14px}
 .choiceDesk .option[aria-pressed=true],.threeWays .btn[aria-pressed=true]{background:#193e43;color:var(--teal);border-color:#44b59d}
 .choiceDesk .verdict{font-weight:700;font-size:17px;padding-bottom:13px;border-bottom:1px solid var(--edge)}
 .threeWays{display:flex;gap:9px}
-.threeWays .btn{flex:1;min-height:44px;padding:8px}
+.threeWays .btn{flex:1;min-height:44px;gap:4px;padding:8px 4px;white-space:nowrap}
+.threeWays .btn small{font-size:13px;font-weight:400}
 .bill{border-radius:7px;background:#0c192a;padding:12px 14px}
+.energyLine{display:grid;gap:3px;border-bottom:1px solid var(--edge);padding-bottom:9px;margin-bottom:6px}
+.energyLine span{font-size:13px;color:#afc0d7}
+.energyLine b,.bidEnergy b{font-size:14px;line-height:1.6;color:var(--teal)}
+.bidEnergy{padding:8px 12px;background:#0c192a;border-radius:7px}
+.labMath{display:grid;gap:5px;margin:10px 0}
+.labMath .row{flex-wrap:wrap;gap:3px 10px}
+.labMath .row b{font-size:14px;line-height:1.65}
 .bidKnob .between{font-size:15px}
 .bidKnob b{color:var(--teal);font-size:18px;font-family:var(--mono)}
 .fineTune{display:flex;align-items:center;gap:12px;margin-top:6px}
 .fineTune button{flex:0 0 34px;height:34px;border-radius:6px;background:#1c314a;border:1px solid #354b67;font:700 17px var(--mono)}
 .fineTune button:hover{color:var(--teal);border-color:var(--teal)}
 .bidKnob .range{margin:0;min-width:0}
-.guessSelect{font-size:15px}
+.guessSelect{font-size:15px;flex-wrap:wrap;gap:6px}
 .guessSelect select{background:#0c192a;color:var(--ink);border:1px solid #3b5273;padding:8px 10px;border-radius:6px;font:inherit;min-width:115px}
 .labBar .small{margin-top:6px}.labBar>.align{gap:12px}
 .labHistory{margin-top:18px}.labHistory .note{margin:12px 0}.labHistory .twrap{margin-bottom:0}
@@ -84,7 +97,7 @@ body{font-family:"Microsoft YaHei UI","PingFang SC","Microsoft YaHei","Noto Sans
  .labScene .sourceLine:not(.labels){min-height:40px;padding-block:6px}.choiceDesk{gap:11px}
 }
 @media(max-width:1100px){
- .courseInner{padding:14px;gap:9px}.sourceLine{gap:10px;grid-template-columns:134px 43px 1fr 119px}
+ .courseInner{padding:14px;gap:9px}.sourceLine{gap:10px;grid-template-columns:134px 65px 1fr 105px}
  .sourceName{gap:6px}.labBar .btn.primary{min-width:128px}
 }
 @media(max-width:900px){
@@ -95,7 +108,7 @@ body{font-family:"Microsoft YaHei UI","PingFang SC","Microsoft YaHei","Noto Sans
  .courseActs .btn{padding:9px 6px;font-size:14px;gap:4px}.courseActs{gap:6px}
  .courseInner .between{gap:4px}.courseInner .small{font-size:12px}
  .cover span{left:8px;top:8px;padding:3px 8px;font-size:12px}
- .choiceDesk .answers{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+ .choiceDesk .answers{grid-template-columns:repeat(auto-fit,minmax(252px,1fr))}
  .choiceDesk .option{gap:6px;padding:10px}.labScene .panel{padding:14px}
  .labScene .labBar{display:flex}.labBar>.align{flex:1;justify-content:flex-end}
 }
@@ -109,13 +122,13 @@ body{font-family:"Microsoft YaHei UI","PingFang SC","Microsoft YaHei","Noto Sans
  .routeSelect{align-items:stretch;flex-direction:column;gap:9px}.routeSelect h2{font-size:19px}
  .difficulty button{flex:1;padding:7px}.lobby .coach{flex-wrap:wrap}
  .lobby .coach .words{flex-basis:65%}.lobby .coach .btn{width:100%}
- .sourceLine{grid-template-columns:124px 45px 1fr 116px;gap:8px;padding-inline:6px}
+ .sourceLine{grid-template-columns:124px 65px 1fr 105px;gap:8px;padding-inline:6px}
  .labBar>.align{flex:1 0 100%}.labBar .btn{flex:1}.labBar>.align .btn.primary{min-width:0}
  .marketResult{padding:10px}.marketResult strong{font-size:17px}
 }
 @media(max-width:600px){
  .labScene .vista{height:116px}.labScene .banner{gap:5px}
- .sourceLine{grid-template-columns:minmax(102px,1fr) 44px minmax(110px,1fr);row-gap:6px;min-height:40px;padding:7px 9px}
+ .sourceLine{grid-template-columns:minmax(110px,1fr) 65px minmax(92px,1fr);row-gap:6px;min-height:40px;padding:7px 9px}
  .sourceLine .meter{grid-row:2;grid-column:1/-1;height:7px}
  .labels span:nth-child(3){display:none}
  .sourceName{font-size:14px;gap:5px}.sourceName svg{width:16px;height:18px}.sourceName em{font-size:11px;padding:1px 3px}
@@ -127,13 +140,16 @@ body{font-family:"Microsoft YaHei UI","PingFang SC","Microsoft YaHei","Noto Sans
  .marketResult{gap:8px;flex-wrap:wrap;justify-content:space-between}
  .marketResult small{font-size:12px}.marketResult strong{font-size:16px}
  .marketResult strong small{display:block}
+ .labMath .row{display:grid;justify-content:start;gap:1px;padding:5px 0}
+ .labMath .row+.row{border-top:1px solid var(--edge)}
  .labScene #auctionPlot{gap:5px}.labBar>.align{width:100%}
  #mapHome span{display:inline;font-size:13px}#mapHome{gap:4px}
  .brand span{display:none}
  .routeSelect p{font-size:13px}.labHistory .panelhead{flex-wrap:wrap}
 }
+@media(max-width:680px){.labScene .mobilePeriod{display:inline}}
 @media(max-width:380px){
- .sourceLine{grid-template-columns:1fr 32px 106px;gap:5px;padding:5px 4px}
+ .sourceLine{grid-template-columns:minmax(106px,1fr) 62px minmax(77px,.85fr);gap:5px;padding:5px 4px}
  .labScene .panel{padding:10px}.labScene .labTools .small{font-size:12px}
  .course{grid-template-columns:26% 1fr}.courseInner{padding:10px}.courseInner h2{font-size:17px}
  .courseInner p{font-size:13px}.pickChapter{font-size:14px}.labScene h2{font-size:15px}

@@ -7,6 +7,12 @@ const chapters=[
 ];
 const code=i=>String(i+1).padStart(2,'0');
 const idTag=i=>`data-id="${i}"`;
+// 本章用功率出清，连续供电 3 小时后才得到计费电量。
+const power=x=>n(x)+' 兆瓦';
+const energy=x=>n(x)+' 兆瓦时';
+const price=x=>n(x)+' 元/兆瓦时';
+const bidEnergy=q=>`${power(q)} × 3 小时 = ${energy(q*3)}`;
+const priceOptions=(list,picked)=>list.map(p=>`<option value="${p}" ${picked===p?'selected':''}>${price(p)}</option>`).join('');
 const mode=()=>data.hard?'hard':'easy';
 const modeName=()=>data.hard?'挑战模式':'轻松模式';
 const currentLab=()=>data.labs[mode()];
@@ -24,7 +30,7 @@ function scene(name){
 }
 function home(){
  pause();closeBox();scene('home');
- $('banner').innerHTML=`<div class="chapter"><b>值班大厅</b>广州 · 珠江储能站</div><h1>储能交易员</h1><div class="goal">从第一笔充放电，到看懂市场出清。</div><div class="pin">${ic('battery',17,'var(--teal)')}10 兆瓦　/　30 兆瓦时</div>`;
+ $('banner').innerHTML=`<div class="chapter"><b>值班大厅</b>广州 · 珠江储能站</div><h1>储能交易员</h1><div class="goal">从第一笔充放电，到看懂市场出清。</div><div class="pin">${ic('battery',17,'var(--teal)')}额定功率 10 兆瓦　容量 30 兆瓦时</div>`;
  drawStation(2,0,4);
  for(const k of ['intel','stages','extended','bottom'])$(k).innerHTML='';
  const dayResume=data.dayStarted?btn('resumeDay',ic('clock',16)+`返回${s.l===9?'随机局':days[s.l].name} · ${keys[s.phase]}`,'btn slim'):'';
@@ -78,6 +84,9 @@ function init(){
  data.dayStarted=data.dayStarted??!!(data.save&&(s.phase||s.forecast||s.orders.some(Boolean)));
  data.badges??={hard:{},easy:{}};
  data.labs??={};
+ // 第 15 关在旧版中保存的是以「元」结尾的选项。
+ const old=data.labs.easy;
+ if(old?.i===5&&/^\d+ 元$/.test(old.chosen))old.chosen+='/兆瓦时';
  d=day();m=plan(d,s.orders,myCurve());result=run(d,s.orders,s.backup);
  if(data.scene==='lab'&&currentLab())openLab();
  // 旧存档只记录交易日。保留进行中的交易，后续按玩家离开时的页面恢复。
@@ -120,19 +129,19 @@ function meritBoard(v){
   const share=revealed?u.win/u.cap*100:0;
    return `<div class="sourceLine ${active?'setsPrice':''} ${u.id==='battery'?'ownBid':''}" style="--source:${palette[u.id]}">
    <div class="sourceName">${pict(u.id)}<b>${u.name}</b>${active?'<em>边际</em>':u.id==='battery'?'<em>你</em>':''}</div>
-   <div class="sourceBid mono">${u.price}</div>
+   <div class="sourceBid mono">${n(u.price)}</div>
    <div class="meter"><div style="width:${Math.min(100,u.cap/40*100)}%"><i style="width:${share}%"></i></div></div>
    <span class="mono awarded">${revealed?n(u.win):'待定'}<span class="muted"> / ${n(u.cap)}</span></span>
   </div>`;
  }).join('');
  return `<div class="panelhead"><h2>${ic('list',21,'var(--teal)')}机组报价</h2><span class="need">${label} <b>${n(r.demand)}</b> 兆瓦</span></div>
-  <div class="orderHint">按报价从低到高排列　·　电价单位为元/兆瓦时</div>
-  <div class="sourceLine labels"><span>电源</span><span>报价</span><span>供电情况</span><span>中标 / 可供（兆瓦）</span></div>
+  <div class="orderHint">按报价从低到高排列。功率 × 3 小时 = 本段电量。</div>
+  <div class="sourceLine labels"><span>电源</span><span>报价<small>元/兆瓦时</small></span><span>供电情况</span><span>中标 / 可供<small>兆瓦</small></span></div>
   ${rows}
   ${revealed?`<div class="marketResult" aria-live="polite">
     <div><small>边际机组</small><strong>${r.marginal}</strong></div>
-    <div><small>统一出清价</small><strong class="gold">${r.price} <small>元/兆瓦时</small></strong></div>
-    ${compare?`<div><small>${compare}电价</small><strong>${old.price} <small>元</small></strong></div>`:''}
+    <div><small>统一出清价</small><strong class="gold">${n(r.price)} <small>元/兆瓦时</small></strong></div>
+    ${compare?`<div><small>${compare}电价</small><strong>${n(old.price)} <small>元/兆瓦时</small></strong></div>`:''}
    </div>`:`<div class="unseen">${ic('signal',18)}${data.hard?(z.shots.length?'行情保持不变，提交后重新出清。':'提交后公布实际需求和中标结果。'):trade?'选一笔申报，看看能否替代燃气。':'先做一次判断，揭晓后查看各家中标量。'}</div>`}
   ${revealed?`<div class="labTools"><span class="small muted">实色表示中标部分</span>${btn('steps','逐步看出清 '+arrows,'ghost')}</div>`:''}`;
 }
@@ -149,11 +158,11 @@ function hintFor(v){
   return l.tip;
  }
  if(trade){
-  if(!r.win)return `其他机组已在 ${r.price} 元满足需求。你的最低卖价是 ${z.bid} 元，这次没有中标。`;
+  if(!r.win)return `其他机组已满足需求。你的最低卖价 ${price(z.bid)} 高于出清价 ${price(r.price)}，这次没有中标。`;
   const marginal=r.units.find(x=>x.id==='battery').marginal;
-  if(marginal&&r.marginal.includes('、'))return `储能与其他机组同报 ${r.price} 元。同价档一起定价，所需功率按申报量占比分配。`;
+  if(marginal&&r.marginal.includes('、'))return `储能与其他机组同报 ${price(r.price)}。同价档一起定价，所需功率按申报量占比分配。`;
   if(marginal)return `轮到储能时还缺 ${n(r.win)} 兆瓦。${r.win<z.q?'你报了 '+z.q+' 兆瓦，只需其中一部分。':''}现在你的报价决定了市场电价。`;
-  return `储能中标 ${n(r.win)} 兆瓦。${r.marginal}补足最后的缺口，你报了 ${z.bid} 元，成交价是 ${r.price} 元。`;
+  return `储能中标 ${n(r.win)} 兆瓦。${r.marginal}补足最后的缺口，你报了 ${price(z.bid)}，成交价是 ${price(r.price)}。`;
  }
  if(!z.exp)return l.lesson;
  const gas=r.units.find(u=>u.id==='gas').win;
@@ -161,7 +170,20 @@ function hintFor(v){
  const room=r.units.filter(u=>u.price<780).reduce((total,u)=>total+u.cap-u.win,0);
  const why=gas?`燃气还要补 ${n(gas)} 兆瓦。`:room?`不用燃气，便宜的电源还剩 ${n(room)} 兆瓦可供。`:'正好用完比燃气便宜的电，再增加 1 兆瓦需求就得用燃气。';
  const hint=l.check(z.value,r)?'':i===0?'试着再提高需求。':i===3?(gas>5?'让煤电多供一些。':'把煤电可供功率调低一点。'):gas?(i===1?'试着降低需求。':'试着多供应一些低价电。'):i===1?'需求还能再增加。':'试试更小的数值。';
- return `${why}${last.name}定价 ${r.price} 元。${hint}`;
+ return `${why}${last.name}定价 ${price(r.price)}。${hint}`;
+}
+function awardedEnergy(r){
+ const op=round(r.win)===r.win&&round(r.sold)===r.sold?'=':'≈';
+ return `${power(r.win)} × 3 小时 ${op} ${energy(r.sold)}`;
+}
+function settlementLines(r){
+ const op=round(r.sold)===r.sold?'=':'≈';
+ const subtotal=(quantity,rate,total)=>`${quantity} × ${price(rate)} ${op} ${money(total)}`;
+ return `<div class="labMath">${row('中标电量',awardedEnergy(r))}
+ ${row('售电费',subtotal(energy(r.sold),r.price,r.gross))}
+ ${row('放电磨损',subtotal(energy(r.sold),WEAR,r.wear))}
+ ${row('扣磨损净额',`${money(r.gross)} − ${money(r.wear)} = ${money(r.net)}`,'teal')}
+ ${row('剩余电量',`${energy(27)} − ${energy(r.sold)} ${op} ${energy(r.left)}`)}</div>`;
 }
 function explain(){
  const v=info(),{r,l,i,trade,base,z}=v;
@@ -177,24 +199,23 @@ function explain(){
   rest-=g.units.reduce((sum,u)=>sum+u.win,0);
   const last=k===bands.length-1;
   const same=g.units.length>1;
-  return `<div class="walk"><span>${k+1}</span><div><b>${g.units.map(u=>u.name).join('、')} · ${g.price} 元/兆瓦时</b><p>还需 ${n(before)} 兆瓦。${same?'同价按申报比例分配，':''}${g.units.map(u=>`${u.name}供应 ${n(u.win)} 兆瓦`).join('，')}。${last?'需求刚好满足，按这一档的报价定价。':'还差 '+n(rest)+' 兆瓦，继续看下一个报价。'}</p></div></div>`;
+  return `<div class="walk"><span>${k+1}</span><div><b>${g.units.map(u=>u.name).join('、')} · ${price(g.price)}</b><p>还需 ${n(before)} 兆瓦。${same?'同价按申报比例分配，':''}${g.units.map(u=>`${u.name}供应 ${n(u.win)} 兆瓦`).join('，')}。${last?'需求刚好满足，按这一档的报价定价。':'还差 '+n(rest)+' 兆瓦，继续看下一个报价。'}</p></div></div>`;
  }).join('');
  const rejected=r.units.filter(u=>!u.win).map(u=>u.name).join('、');
  const pv=r.units.find(u=>u.id==='solar');
  modal('出清过程 · '+l.name,`<p>需要 ${r.demand} 兆瓦，按报价由低到高依次供电。</p>${process}
  ${rejected?`<p>${rejected}没有中标，需求已经满足。</p>`:''}
- <div class="box"><b class="gold">所有中标电源按 ${r.price} 元/兆瓦时计费</b>
- ${pv?`<p>光伏报价 ${pv.price} 元。本段光伏电费为 ${n(pv.win)} 兆瓦 × 3 小时 × ${r.price} 元/兆瓦时 = ${money(pv.win*3*r.price)}。</p>`:''}</div>
- ${trade?`<h3>储能账单</h3>${row('中标电量',`${n(r.win)} × 3 = ${n(r.sold)} 兆瓦时`)}${row('售电费',`${n(r.sold)} × ${r.price} ≈ ${money(r.gross)}`)}
- ${row('放电磨损',`${n(r.sold)} × 20 ≈ ${money(r.wear)}`)}${row('扣磨损净额',money(r.net),'teal')}${row('剩余电量',n(r.left)+' 兆瓦时')}
- <p class="note">库存起始为 27 兆瓦时，计算采用未取整功率。只核算这三小时的售电费和磨损，未计入期初电量成本。若本次不申报，出清价为 ${base.price} 元/兆瓦时。</p>`:''}
+ <div class="box"><b class="gold">所有中标电源按 ${price(r.price)}计费</b>
+ ${pv?`<p>光伏报价 ${price(pv.price)}，按出清价收款。本段光伏电费为 ${power(pv.win)} × 3 小时 × ${price(r.price)} = ${money(pv.win*3*r.price)}。</p>`:''}</div>
+ ${trade?`<h3>储能账单</h3>${settlementLines(r)}
+ <p class="note">库存起始为 27 兆瓦时，计算采用未取整功率。只核算这三小时的售电费和磨损，未计入期初电量成本。若本次不申报，出清价为 ${price(base.price)}。</p>`:''}
  <div class="actions">${btn('close','返回练习','btn primary')}</div>`,false,'walk');
 }
 function question({i,ref}){
  const unit=id=>ref.units.find(u=>u.id===id);
  if(i===2)return {title:'燃气需要补多少？',help:'把光伏和煤电的可供功率相加，再看离需求差多少。',choices:['0 兆瓦','6 兆瓦','12 兆瓦'],answer:n(unit('gas').win)+' 兆瓦'};
  if(i===4)return {title:'为什么煤电只能供 30 兆瓦？',help:'煤电额定上限仍有 40 兆瓦。回看本关情报，找出限制。',choices:['需求只有 30 兆瓦','燃气报价更低','本段增发速度受限'],answer:'本段增发速度受限'};
- if(i===5)return {title:'受端电价是多少？',help:'先算出能送到这里的电量，再看哪一档补齐需求。',choices:['200 元','400 元','780 元'],answer:ref.price+' 元'};
+ if(i===5)return {title:'受端电价是多少？',help:'先算出能送到这里的电量，再看哪一档补齐需求。',choices:[200,400,780].map(price),answer:price(ref.price)};
  return {title:'谁决定电价？',help:'找到刚好满足需求时，最后用到的那一档电源。',choices:ref.units.map(u=>u.name),answer:ref.marginal,units:ref.units};
 }
 function stepControls(v){
@@ -203,13 +224,13 @@ function stepControls(v){
  if(!z.chosen){
   return `<h2>${ic('pen',21,'var(--teal)')}${q.title}</h2>
   <p class="subline">${q.help}</p>
-  <div class="answers">${q.choices.map((name,k)=>btn('guessUnit',q.units?pict(q.units[k].id)+`<b>${name}</b><span>${q.units[k].price} 元</span>`:`<b>${name}</b>`,'option',idTag(k))).join('')}</div>
+  <div class="answers">${q.choices.map((name,k)=>btn('guessUnit',q.units?pict(q.units[k].id)+`<b>${name}</b><span>${price(q.units[k].price)}</span>`:`<b>${name}</b>`,'option',idTag(k))).join('')}</div>
   <p class="note">选一个就能看到结果。答错也可以继续。</p>`;
  }
  const hit=q.answer===z.chosen,success=z.exp&&l.check(z.value,r);
  return `<div class="verdict ${hit?'teal':'gold'}">${hit?'判断正确 · '+q.answer:'你选了「'+z.chosen+'」，原题答案为「'+q.answer+'」'}</div>
-   <h3>动手试试</h3><p>${l.task}</p><div class="small muted">${l.label}（兆瓦）</div>
-   <div class="threeWays">${l.steps.map(x=>btn('experiment',String(x),'btn',idTag(x)+` aria-pressed="${z.exp&&x===z.value}"`)).join('')}</div>
+   <h3>动手试试</h3><p>${l.task}</p><div class="small muted">${l.label}</div>
+   <div class="threeWays">${l.steps.map(x=>btn('experiment',`${n(x)} <small>兆瓦</small>`,'btn',idTag(x)+` aria-pressed="${z.exp&&x===z.value}"`)).join('')}</div>
    <div class="experimentNote">${z.exp?success?'<span class="teal">目标达成，获得试验星。</span>':'看一眼中标量，再试一个数值。':'选择数值后，市场会重新出清。'}</div>
    <div class="labTools">${btn('original','还原原题','ghost')}${btn('steps','查看计算','ghost')}</div>`;
 }
@@ -217,27 +238,29 @@ function options(v){
  const {z,r}=v;
  return `<h2>${ic('battery',21,'var(--teal)')}你来报量报价</h2>
  <p class="subline">已有 27 兆瓦时。争取让储能替代燃气，成为边际电源。</p>
- <div class="answers">${Lessons.offers.map((o,k)=>btn('offer',`<b>${o.quantity} 兆瓦</b><span>最低卖价 ${o.bid} 元</span>${z.seen.includes(k)?ic('check',16):''}`,'option',idTag(k)+` aria-pressed="${z.sent&&z.q===o.quantity&&z.bid===o.bid}"`)).join('')}</div>
+ <div class="answers">${Lessons.offers.map((o,k)=>btn('offer',`<b>${o.quantity} 兆瓦</b><span>最低卖价 ${price(o.bid)}</span>${z.seen.includes(k)?ic('check',16):''}`,'option',idTag(k)+` aria-pressed="${z.sent&&z.q===o.quantity&&z.bid===o.bid}"`)).join('')}</div>
  <p class="note">已试 ${z.seen.length} / 3 种。每次都从 27 兆瓦时重新开始。</p>
  ${z.sent?bill(r):''}`;
 }
 function bill(r){
- return `<div class="bill">${row('中标电量',n(r.sold)+' 兆瓦时')}${row('售电费',money(r.gross))}${row('放电磨损',money(-r.wear))}${row('扣磨损净额',money(r.net),'teal')}</div>`;
+ return `<div class="bill"><div class="energyLine"><span>中标功率 × 时长 = 中标电量</span><b>${awardedEnergy(r)}</b></div>${row('售电费',money(r.gross))}${row('放电磨损',money(-r.wear))}${row('扣磨损净额',money(r.net),'teal')}</div>`;
 }
 function advanced(v){
  const {r,z,l,revealed}=v;
  const field=(id,title,value,min,max,unit)=>`<div class="bidKnob"><label class="between" for="${id}">${title}<span><b id="${id}Value">${value}</b> ${unit}</span></label>
   <div class="fineTune">${btn('nudge','−','',idTag(-1)+` data-for="${id}" aria-label="减少${title}"`)}
-  <input type="range" id="${id}" class="range" value="${value}" min="${min}" max="${max}" step="1" style="--accent:var(--teal);--pct:${(value-min)/(max-min)*100}%">
+  <input type="range" id="${id}" class="range" value="${value}" min="${min}" max="${max}" step="1" aria-valuetext="${n(value)} ${unit}" style="--accent:var(--teal);--pct:${(value-min)/(max-min)*100}%">
   ${btn('nudge','＋','',idTag(1)+` data-for="${id}" aria-label="增加${title}"`)}</div></div>`;
  if(revealed)return `<div class="verdict ${r.net>=l.target?'teal':'gold'}">${r.net>=l.target?'挑战达成':r.win?'已中标，试试另一种报价':'本次未中标'}</div>
- <p class="subline">需求预报 ${l.demand}，实际 ${r.demand} 兆瓦。申报 ${z.q} 兆瓦，最低卖价 ${z.bid} 元。</p>
- ${bill(r)}<div class="small muted">目标净额 ${money(l.target)} · ${z.guess===r.price?'电价预测正确':`预测 ${z.guess} 元，出清 ${r.price} 元`}</div>
+ <p class="subline">需求预报 ${power(l.demand)}，实际 ${power(r.demand)}。申报 ${power(z.q)}，最低卖价 ${price(z.bid)}。</p>
+ ${bill(r)}<div class="small muted">目标净额 ${money(l.target)} · ${z.guess===r.price?'电价预测正确':`预测 ${price(z.guess)}，出清 ${price(r.price)}`}</div>
  ${btn('rebid','沿用行情，再报一次','btn confirm')}`;
  const prices=[...new Set(r.units.map(u=>u.price))];
  return `<h2>${ic('pen',21,'var(--teal)')}储能申报</h2><p class="subline">本段目标净额 ${money(l.target)}，只计售电费和放电磨损。</p>
- ${field('askMW','申报功率',z.q,1,9,'兆瓦')}${field('askPrice','最低卖价',z.bid,0,1000,'元/兆瓦时')}
- <label class="between guessSelect">预测出清价<select id="askGuess" aria-label="预测出清价">${prices.map(p=>`<option value="${p}" ${z.guess===p?'selected':''}>${p} 元</option>`).join('')}</select></label>
+ ${field('askMW','申报功率',z.q,1,9,'兆瓦')}
+ <p class="small muted bidEnergy">全额中标时将卖出<br><b id="askEnergy">${bidEnergy(z.q)}</b></p>
+ ${field('askPrice','最低卖价',z.bid,0,1000,'元/兆瓦时')}
+ <label class="between guessSelect">预测出清价<select id="askGuess" aria-label="预测出清价">${priceOptions(prices,z.guess)}</select></label>
  ${btn('clearAuction','提交报价并出清','btn primary')}`;
 }
 function award(v){
@@ -251,13 +274,13 @@ function logTable(v){
  const {z,trade}=v;
  if(!trade||!z.shots.length)return '';
  const prev=z.shots[1],now=z.shots[0];
- let explanation=prev?`${now.net===prev.net?'与上次净额相同':'比上次'+(now.net>prev.net?'多得 ':'少得 ')+money(round(Math.abs(now.net-prev.net)))}。${now.price!==prev.price?`出清价从 ${prev.price} 变为 ${now.price} 元，`:'出清价没变，'}中标电量从 ${n(prev.sold)} 变为 ${n(now.sold)} 兆瓦时。`:'再报一次，在同样的行情下比较结果。';
+ let explanation=prev?`${now.net===prev.net?'与上次净额相同':'比上次'+(now.net>prev.net?'多得 ':'少得 ')+money(round(Math.abs(now.net-prev.net)))}。${now.price!==prev.price?`出清价从 ${price(prev.price)} 变为 ${price(now.price)}，`:'出清价没变，'}中标电量从 ${energy(prev.sold)} 变为 ${energy(now.sold)}。`:'再报一次，在同样的行情下比较结果。';
  if(prev&&now.sold>prev.sold&&now.price<prev.price&&now.net<prev.net){
   const loss=round(prev.sold*(prev.price-now.price)),extra=round((now.sold-prev.sold)*(now.price-WEAR));
   explanation+=`原来能卖出的 ${n(prev.sold)} 兆瓦时也跟着降价，少收 ${money(loss)}。新增电量扣除磨损后只带来 ${money(extra)}。`;
  }
  return `<section class="panel labHistory"><div class="panelhead"><h3>${ic('chart',20,'var(--teal)')}报价对照</h3><small class="muted">最近 5 次 · 每次独立计费</small></div>
- <p class="note">${explanation}</p><div class="twrap"><table><thead><tr><th>申报</th><th>最低卖价</th><th>谁定价</th><th>出清价</th><th>中标电量</th><th>扣磨损净额</th></tr></thead><tbody>${z.shots.map((t,k)=>`<tr><td>${!k?'本次 · ':''}${t.q} 兆瓦</td><td>${t.bid} 元</td><td>${t.setter}</td><td>${t.price} 元</td><td>${n(t.sold)} 兆瓦时</td><td class="teal">${money(t.net)}</td></tr>`).join('')}</tbody></table></div></section>`;
+ <p class="note">${explanation}</p><div class="twrap"><table><thead><tr><th>申报功率</th><th>最低卖价</th><th>谁定价</th><th>出清价</th><th>中标电量</th><th>扣磨损净额</th></tr></thead><tbody>${z.shots.map((t,k)=>`<tr><td>${!k?'本次 · ':''}${t.q} 兆瓦</td><td>${price(t.bid)}</td><td>${t.setter}</td><td>${price(t.price)}</td><td>${n(t.sold)} 兆瓦时</td><td class="teal">${money(t.net)}</td></tr>`).join('')}</tbody></table></div></section>`;
 }
 function log(){
  const {z,r}=info();
@@ -268,9 +291,9 @@ function lab(){
  const v=info(),{l,z,i,r,trade,revealed}=v;
  const starsNow=award(v),records=data.badges[mode()];
  if(starsNow)records[i]=Math.max(starsNow,records[i]||0);
- $('banner').innerHTML=`<div class="chapter"><b>第二章 · 第 ${i+10} 关</b>${modeName()}</div><h1>${l.name}</h1><div class="goal">${l.tag}　·　单时段练习</div><div class="pin">${ic('clock',16,'var(--teal)')}时长 3 小时</div>`;
+ $('banner').innerHTML=`<div class="chapter"><b>第二章 · 第 ${i+10} 关</b>${modeName()}</div><h1>${l.name}</h1><div class="goal">${l.tag}　·　单时段练习<span class="mobilePeriod"> · 3 小时</span></div><div class="pin">${ic('clock',16,'var(--teal)')}时长 3 小时</div>`;
  drawStation(i,0,4);
- const ticker=data.hard?'预报 · '+l.news:z.exp?`试验中 · ${l.label}从 ${l.now} 调至 ${z.value} 兆瓦。点击回看原题。`:l.news;
+ const ticker=data.hard?'预报 · '+l.news:z.exp?`试验中 · ${l.label}从 ${power(l.now)} 调至 ${power(z.value)}。点击回看原题。`:l.news;
  $('intel').innerHTML=`<div class="wrap briefing">${btn('labNews',ic('signal',18)+'本关情报','intelTitle')}${btn('labNews',ticker,'ticker')}<div class="quick">${btn('labRules',ic('book',17)+'出清规则','editPx')}</div></div>`;
  const step=trade?(revealed?2:1):!z.chosen?0:z.exp?2:1;
  const names=trade?['查看情报','储能报价','出清复盘']:['预测结果','查看出清','动手试验'];
@@ -298,11 +321,11 @@ function refresh(){
 function guideModal(news){
  const {l,z,trade,r}=info();
  const rules=`<h3>边际机组是什么？</h3><p>看还需要哪一家供电，才能刚好满足需求。这家电源处在成交的边缘，称为边际机组。本章以最后中标的一档报价作为统一出清价。</p>
- <div class="box">光伏最多供 40 兆瓦，报价 10 元。煤电最多供 40 兆瓦，报价 400 元。若需要 65 兆瓦，光伏供 40，煤电补 25。两家都按 400 元/兆瓦时卖电。</div>
+ <div class="box">光伏最多供 40 兆瓦，报价 10 元/兆瓦时。煤电最多供 40 兆瓦，报价 400 元/兆瓦时。若需要 65 兆瓦，光伏供 40 兆瓦，煤电补 25 兆瓦。两家都按 400 元/兆瓦时卖电。</div>
  <h3>怎样看报价表？</h3><p>从上到下优先用便宜的电。条形越长，可供功率越大。实色表示中标部分。同价按各自申报功率占比分配，刚好用尽一档时用该档定价。每次只模拟 3 小时。</p>
  <h3>本章与前九关有什么区别？</h3><p>前九关按市场给出的电价交易。这里把市场缩小到一个节点，让你看清某一次报价怎样影响出清价。第 15 关的西部来电只算能送到这里的部分。</p>`;
  modal(news?'本关情报 · '+l.name:'出清规则',`${news?`<p>${l.news}</p><div class="box">${data.hard?'预计需求 '+l.demand+' 兆瓦，实际需求最多上下浮动 3 兆瓦。同一关重玩时行情固定。':l.tip}</div>`:rules}
- ${trade?'<h3>怎样计算储能收入？</h3><p>已备好 27 兆瓦时，整段最大放电功率 9 兆瓦。中标功率乘 3 小时得到电量，再乘出清价得到售电费。每放出 1 兆瓦时扣 20 元磨损。期初购电成本、实时偏差和合约均不计入。</p>':''}
+ ${trade?'<h3>怎样计算储能收入？</h3><p>已备好 27 兆瓦时，整段最大放电功率 9 兆瓦。中标功率乘 3 小时得到电量，再乘出清价得到售电费。放电磨损按 20 元/兆瓦时计算。期初购电成本、实时偏差和合约均不计入。</p>':''}
  <div class="actions">${news?btn('labRules','出清规则','btn'):''}${btn('close','回到本关','btn primary')}</div>`);
 }
 function graduate(){
@@ -357,13 +380,14 @@ function changeOffer(input){
  if(!['askMW','askPrice','askGuess'].includes(input.id))return;
  const z=currentLab(),val=Number(input.value);
  if(input.id==='askGuess'){z.guess=val;save();return}
- if(input.id==='askMW')z.q=val;
+ if(input.id==='askMW'){z.q=val;$('askEnergy').textContent=bidEnergy(z.q)}
  else z.bid=val;
  $(input.id+'Value').textContent=val;
+ input.setAttribute('aria-valuetext',input.id==='askMW'?power(val):price(val));
  input.style.setProperty('--pct',(val-Number(input.min))/(Number(input.max)-Number(input.min))*100+'%');
  const select=$('askGuess'),prices=[...new Set(info().r.units.map(u=>u.price))];
  z.guess=prices.includes(+select.value)?+select.value:z.bid;
- select.innerHTML=prices.map(p=>`<option value="${p}" ${z.guess===p?'selected':''}>${p} 元</option>`).join('');
+ select.innerHTML=priceOptions(prices,z.guess);
  plot();save();
 }
 document.addEventListener('input',event=>changeOffer(event.target));
